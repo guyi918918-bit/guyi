@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIuiupOecn+W3peS9nOWPsCIsCiAgInNob3J0X25hbWUiOiAi5bel5L2c5Y+wIiwKICAiZGVzY3JpcHRpb24iOiAi5Zub5bed5rS75Yqo5oOF5oql5pCc6ZuG5LiO5pS/5LyB5a6i5oi3566h55CGIiwKICAic3RhcnRfdXJsIjogIi4vIiwKICAic2NvcGUiOiAiLi8iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJvcmllbnRhdGlvbiI6ICJwb3J0cmFpdCIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiI2Y1ZjVmNyIsCiAgInRoZW1lX2NvbG9yIjogIiMwMDY2Y2MiLAogICJpY29ucyI6IFsKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tMTkyLnBuZyIsCiAgICAgICJzaXplcyI6ICIxOTJ4MTkyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tNTEyLnBuZyIsCiAgICAgICJzaXplcyI6ICI1MTJ4NTEyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24uc3ZnIiwKICAgICAgInNpemVzIjogImFueSIsCiAgICAgICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiLAogICAgICAicHVycG9zZSI6ICJhbnkiCiAgICB9CiAgXQp9Cg==" />
-  <script>window.APP_VERSION = "build@1796266829";</script>
+  <script>window.APP_VERSION = "build@1796273212";</script>
   <title>DSC销售 · 项目管理工作台（完整版）</title>
   <script src="./xlsx.full.min.js"></script>
   <script>
@@ -3369,14 +3369,33 @@ body.dark-mode .project-card.dealed { border-top: 2px solid #0ca678 !important; 
     /* 默认隐藏进行中项的 上移/下移/删除 按钮，仅编辑模式显示（与已完成一致） */
     .todo-list:not(.edit-on) > li.todo-item:not(.done) .todo-actions { display: none; }
 
+    /* ===== V38：当日完成——留在栏目列表里，带轻量视觉标识 ===== */
+    .todo-item.today-done { border-left: 3px solid var(--ui-accent, #00b894); background: rgba(0,184,148,.045); }
+    .today-done-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--ui-accent, #00b894);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+    /* 今日完成项也受「编辑」开关控制其操作按钮显隐 */
+    .todo-list:not(.edit-on) > li.todo-item.today-done .todo-actions { display: none; }
+
     @media (prefers-color-scheme: dark) {
       .todo-edit-btn { background: #2c2c2e; border-color: #3a3a3c; }
       .todo-done-date { background: #2c2c2e; }
       .todo-done-btn { background: #2c2c2e; border-color: #3a3a3c; }
+      .todo-item.today-done { background: rgba(0,184,148,.10); }
     }
     body.dark-mode .todo-edit-btn { background: #2c2c2e; border-color: #3a3a3c; }
     body.dark-mode .todo-done-date { background: #2c2c2e; }
     body.dark-mode .todo-done-btn { background: #2c2c2e; border-color: #3a3a3c; }
+    body.dark-mode .todo-item.today-done { background: rgba(0,184,148,.10); }
 
     /* ---------- 草稿提示 ---------- */
     .draft-tip {
@@ -9629,6 +9648,12 @@ select to_regclass('public.wb_kv');</div>
         var byId = {};
         todos.forEach(function (t) { byId[t.id] = t; });
 
+        // V38：按本地时区计算「今天」。当日完成项保留在栏目列表里直接可见，
+        // 次日（doneAt 不再是今天）自动沉入下方折叠区。
+        var _n = new Date();
+        var todayKey = _n.getFullYear() + '-' + String(_n.getMonth() + 1).padStart(2, '0') + '-' + String(_n.getDate()).padStart(2, '0');
+        var todayDoneEls = [];
+
         var order = [], map = {};
         doneEls.forEach(function (li) {
           var t = byId[li.dataset.id] || {};
@@ -9637,10 +9662,30 @@ select to_regclass('public.wb_kv');</div>
           var key = d && !isNaN(d) ?
             (d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')) :
             '未记录日期';
+          if (key === todayKey) {
+            // 今日完成：留在列表，加视觉标记，不进下方折叠区
+            li.classList.add('today-done');
+            if (!li.querySelector('.today-done-tag')) {
+              var tag = document.createElement('span');
+              tag.className = 'today-done-tag';
+              tag.textContent = '✅ 今日完成';
+              var stars = li.querySelector('.todo-stars');
+              if (stars) li.insertBefore(tag, stars);
+              else li.appendChild(tag);
+            }
+            todayDoneEls.push(li);
+            return;
+          }
           if (!map[key]) { map[key] = []; order.push(key); }
           map[key].push(li);
         });
         order.sort().reverse();
+
+        // 今日完成项移到列表末尾（进行中之后、历史折叠区之前）
+        todayDoneEls.forEach(function (li) { ul.appendChild(li); });
+        // 折叠区内条目数（不含今日完成），用于标题计数与空折叠区判断
+        var foldedCount = order.reduce(function (s, k) { return s + map[k].length; }, 0);
+        if (foldedCount < 1) return; // 全部为今日完成时，不显示折叠区
 
         var gid = 'donegrp::' + listId;
         var collapse = getCollapse();
@@ -9652,11 +9697,11 @@ select to_regclass('public.wb_kv');</div>
 
         var head = document.createElement('div');
         head.className = 'todo-done-head';
-        head.innerHTML = '<span class="arrow">▼</span><span class="done-head-text">✅ 已完成（' + doneEls.length + '）· ' + _foldLabel + '</span>';
+        head.innerHTML = '<span class="arrow">▼</span><span class="done-head-text">✅ 已完成（' + foldedCount + '）· ' + _foldLabel + '</span>';
 
-        // 一键展开 / 一键收起：作用于各日期分组
+        // 一键展开 / 一键收起：仅作用于「本栏目」的日期分组（修复：原用全局查询会连带其它栏目）
         function setAllDateGroups(collapsed) {
-          body.querySelectorAll('.todo-done-date-group').forEach(function (dg) {
+          grp.querySelectorAll('.todo-done-date-group').forEach(function (dg) {
             dg.classList.toggle('collapsed', collapsed);
             var dh = dg.querySelector('.todo-done-date');
             if (dh) {
@@ -9777,8 +9822,8 @@ select to_regclass('public.wb_kv');</div>
         if (!section) return;
         var header = section.querySelector('.todo-header');
         if (!header) return;
-        // 仅在进行中项存在时显示编辑开关；否则隐藏
-        var ipItems = ul.querySelectorAll('li.todo-item:not(.done)');
+        // 仅在进行中项或「今日完成」项存在时显示编辑开关（二者操作按钮都受该开关控制）
+        var ipItems = ul.querySelectorAll('li.todo-item:not(.done), li.todo-item.today-done');
         var ipBtn = header.querySelector('.todo-edit-btn.ip');
         if (!ipItems.length) {
           if (ipBtn) ipBtn.style.display = 'none';
