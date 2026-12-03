@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIuiupOecn+W3peS9nOWPsCIsCiAgInNob3J0X25hbWUiOiAi5bel5L2c5Y+wIiwKICAiZGVzY3JpcHRpb24iOiAi5Zub5bed5rS75Yqo5oOF5oql5pCc6ZuG5LiO5pS/5LyB5a6i5oi3566h55CGIiwKICAic3RhcnRfdXJsIjogIi4vIiwKICAic2NvcGUiOiAiLi8iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJvcmllbnRhdGlvbiI6ICJwb3J0cmFpdCIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiI2Y1ZjVmNyIsCiAgInRoZW1lX2NvbG9yIjogIiMwMDY2Y2MiLAogICJpY29ucyI6IFsKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tMTkyLnBuZyIsCiAgICAgICJzaXplcyI6ICIxOTJ4MTkyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tNTEyLnBuZyIsCiAgICAgICJzaXplcyI6ICI1MTJ4NTEyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24uc3ZnIiwKICAgICAgInNpemVzIjogImFueSIsCiAgICAgICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiLAogICAgICAicHVycG9zZSI6ICJhbnkiCiAgICB9CiAgXQp9Cg==" />
-  <script>window.APP_VERSION = "build@1794361986";</script>
+  <script>window.APP_VERSION = "build@1796266829";</script>
   <title>DSC销售 · 项目管理工作台（完整版）</title>
   <script src="./xlsx.full.min.js"></script>
   <script>
@@ -5824,13 +5824,17 @@ body.dark-mode .project-card.dealed { border-top: 2px solid #0ca678 !important; 
       const container = document.getElementById('project-list');
       const year = getGlobalYear();
       let filtered = projects.filter(p => {
-        const y = p.startDate ? parseInt(p.startDate.split('-')[0]) : null;
-        return y === year || y === null;
+        // V37：跨年项目双年可见 —— 活动时间(起/止)或建立时间的年份命中即显示
+        const yrs = [p.startDate, p.endDate, p.createdAt].filter(Boolean)
+          .map(s => parseInt(String(s).substring(0, 4))).filter(n => !isNaN(n));
+        return yrs.indexOf(year) >= 0 || yrs.length === 0;
       });
       // V25：二级目录过滤 —— 默认「跟进中」（非丢单/取消），可切「丢单取消」
       const dir = projDirTab();
       renderProjDirTabs(filtered, dir);
-      filtered = filtered.filter(p => dir === 'lost' ? inLostDir(p) : !inLostDir(p));
+      // V37：三级目录过滤 —— 跟进中(未交付未丢单) / 交付完成 / 丢单取消
+      filtered = filtered.filter(p => dir === 'done' ? inDoneDir(p) :
+        dir === 'lost' ? inLostDir(p) : (!inLostDir(p) && !inDoneDir(p)));
       const followFilter = document.getElementById('proj-filter-follow').value;
       const dealFilter = document.getElementById('proj-filter-deal').value;
       const clientFilter = document.getElementById('proj-filter-client').value.trim().toLowerCase();
@@ -5880,7 +5884,8 @@ body.dark-mode .project-card.dealed { border-top: 2px solid #0ca678 !important; 
         });
       }
       if (!filtered.length) {
-        const emptyTip = dir === 'lost' ? '✌️ 没有丢单/取消的项目，一切尽在掌握' : '暂无在跟进的项目匹配筛选条件';
+        const emptyTip = dir === 'lost' ? '✌️ 没有丢单/取消的项目，一切尽在掌握' :
+          dir === 'done' ? '📦 暂无交付完成的项目，完成交付的项目会移到这里' : '暂无在跟进的项目匹配筛选条件';
         container.innerHTML = `<div class="empty-tip">${emptyTip}</div>`; renderProjectStats(); return;
       }
       container.innerHTML = filtered.map((p, index) => {
@@ -6012,6 +6017,8 @@ body.dark-mode .project-card.dealed { border-top: 2px solid #0ca678 !important; 
     // V25：项目列表二级目录 —— 「跟进中」/「丢单取消」按是否还需跟进划分
     const LOST_ST = ['丢单', '取消'];
     function inLostDir(p) { return LOST_ST.indexOf(p.followStatus || '跟进中') >= 0; }
+    // V37：交付完成独立目录（与跟进中分离，避免重复）
+    function inDoneDir(p) { return (p.followStatus || '跟进中') === '交付完成'; }
     function projDirTab() { try { return localStorage.getItem('wb_proj_dir_tab') || 'active'; } catch (e) { return 'active'; } }
     function switchProjDir(t) {
       try { localStorage.setItem('wb_proj_dir_tab', t); } catch (e) {}
@@ -6023,10 +6030,12 @@ body.dark-mode .project-card.dealed { border-top: 2px solid #0ca678 !important; 
     function renderProjDirTabs(yearSet, dir) {
       const box = document.getElementById('projDirTabs');
       if (!box) return;
-      const nActive = yearSet.filter(p => !inLostDir(p)).length;
-      const nLost = yearSet.length - nActive;
+      const nDone = yearSet.filter(p => inDoneDir(p)).length;
+      const nLost = yearSet.filter(p => inLostDir(p)).length;
+      const nActive = yearSet.length - nDone - nLost;
       box.innerHTML =
         `<button class="dir-tab ${dir === 'active' ? 'active' : ''}" onclick="switchProjDir('active')">📌 跟进中（${nActive}）</button>` +
+        `<button class="dir-tab ${dir === 'done' ? 'active' : ''}" onclick="switchProjDir('done')">✅ 交付完成（${nDone}）</button>` +
         `<button class="dir-tab ${dir === 'lost' ? 'active' : ''}" onclick="switchProjDir('lost')">✕ 丢单取消（${nLost}）</button>`;
     }
     // V24：跟进状态彩色徽章（跟进中蓝 / 成交执行交付中青 / 延期橙 / 丢单·取消灰 / 交付完成绿）
@@ -6221,6 +6230,8 @@ body.dark-mode .project-card.dealed { border-top: 2px solid #0ca678 !important; 
       let moved = '';
       if (LOST_ST.indexOf(nowSt) >= 0 && LOST_ST.indexOf(prevSt) < 0) moved = '（已移入「✕ 丢单取消」目录）';
       else if (LOST_ST.indexOf(nowSt) < 0 && LOST_ST.indexOf(prevSt) >= 0) moved = '（已移回「📌 跟进中」目录）';
+      else if (nowSt === '交付完成' && prevSt !== '交付完成') moved = '（已移入「✅ 交付完成」目录）';
+      else if (nowSt !== '交付完成' && prevSt === '交付完成') moved = '（已移回「📌 跟进中」目录）';
       alert('✅ 项目已保存' + moved);
     }
 
