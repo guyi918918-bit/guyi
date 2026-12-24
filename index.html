@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIuiupOecn+W3peS9nOWPsCIsCiAgInNob3J0X25hbWUiOiAi5bel5L2c5Y+wIiwKICAiZGVzY3JpcHRpb24iOiAi5Zub5bed5rS75Yqo5oOF5oql5pCc6ZuG5LiO5pS/5LyB5a6i5oi3566h55CGIiwKICAic3RhcnRfdXJsIjogIi4vIiwKICAic2NvcGUiOiAiLi8iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJvcmllbnRhdGlvbiI6ICJwb3J0cmFpdCIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiI2Y1ZjVmNyIsCiAgInRoZW1lX2NvbG9yIjogIiMwMDY2Y2MiLAogICJpY29ucyI6IFsKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tMTkyLnBuZyIsCiAgICAgICJzaXplcyI6ICIxOTJ4MTkyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tNTEyLnBuZyIsCiAgICAgICJzaXplcyI6ICI1MTJ4NTEyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24uc3ZnIiwKICAgICAgInNpemVzIjogImFueSIsCiAgICAgICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiLAogICAgICAicHVycG9zZSI6ICJhbnkiCiAgICB9CiAgXQp9Cg==" />
-  <script>window.APP_VERSION = "build@1798095535";</script>
+  <script>window.APP_VERSION = "build@1798096455";</script>
   <title>DSC销售 · 项目管理工作台（完整版）</title>
   <script src="./xlsx.full.min.js"></script>
   <script>
@@ -4176,6 +4176,82 @@ body.dark-mode .project-card.dealed { border-top: 2px solid #0ca678 !important; 
       display: inline-block; max-height: 22px; max-width: 34px;
       margin: 0; vertical-align: middle; cursor: zoom-in;
     }
+    /* ===== V49：项目名后的信息（子任务数 / 交付日期 / 倒计时）+ 项目编辑弹层 ===== */
+    #projViewTodo .v39-proj-head {
+      flex-wrap: nowrap; gap: 5px;
+      overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
+    }
+    #projViewTodo .v39-proj-name {
+      flex: 1 1 auto; min-width: 52px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #projViewTodo .v39-proj-status { flex: 0 0 auto; }
+    #projViewTodo .v49-proj-info {
+      flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
+      white-space: nowrap; font-size: 10.5px;
+    }
+    #projViewTodo .v49-pi-count,
+    #projViewTodo .v49-pi-date,
+    #projViewTodo .v49-pi-cd {
+      border-radius: 999px; padding: 0 5px; line-height: 1.7;
+      border: 1px solid transparent; white-space: nowrap;
+    }
+    #projViewTodo .v49-pi-count,
+    #projViewTodo .v49-pi-date {
+      color: var(--ui-text-soft, #6e6e73);
+      border-color: var(--border-color); background: var(--card-bg);
+    }
+    #projViewTodo .v49-pi-cd { font-weight: 700; }
+    /* 倒计时配色：10/20/30/60 天梯度，已交付与未设交付单独区分 */
+    #projViewTodo .v49-pi-cd[data-cd="d10"] { color: #e03131; background: #fff0f0; border-color: #ffc9c9; }
+    #projViewTodo .v49-pi-cd[data-cd="d20"] { color: #d9480f; background: #fff4e6; border-color: #ffd8a8; }
+    #projViewTodo .v49-pi-cd[data-cd="d30"] { color: #1971c2; background: #e9f3ff; border-color: #bcd8f5; }
+    #projViewTodo .v49-pi-cd[data-cd="d60"] { color: #2b8a3e; background: #eafaf0; border-color: #b2f2bb; }
+    #projViewTodo .v49-pi-cd[data-cd="done"] { color: #2b8a3e; background: #eafaf0; border-color: #b2f2bb; }
+    #projViewTodo .v49-pi-cd[data-cd="none"] { color: var(--ui-text-soft, #6e6e73); background: var(--bg-panel); border-color: var(--border-color); }
+    #projViewTodo .v39-proj-edit {
+      flex: 0 0 auto; border: none; background: transparent; cursor: pointer;
+      color: var(--ui-primary, #0066cc); font-size: 13px; padding: 0 2px; opacity: .75;
+    }
+    #projViewTodo .v39-proj-edit:hover { opacity: 1; }
+
+    /* 编辑项目弹层 */
+    .v49-proj-edit.v39-pop { width: 250px; min-width: 250px; }
+    .v49-field { display: block; margin-bottom: 8px; font-size: 11.5px; color: var(--ui-text-soft, #6e6e73); }
+    .v49-field > span { display: block; margin-bottom: 3px; }
+    .v49-field input[type="text"],
+    .v49-field input[type="date"],
+    .v49-field select {
+      box-sizing: border-box; width: 100%; padding: 5px 8px; font-size: 12.5px;
+      border: 1px solid var(--border-color); border-radius: 7px;
+      background: var(--card-bg); color: var(--text-color);
+    }
+    .v49-pop-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
+    .v49-pop-actions button {
+      border: 1px solid var(--border-color); border-radius: 7px; cursor: pointer;
+      padding: 4px 12px; font-size: 12px; font-weight: 700;
+      background: var(--bg-panel); color: var(--text-color);
+    }
+    .v49-pop-actions [data-v49-save] {
+      background: var(--ui-primary, #0066cc); border-color: var(--ui-primary, #0066cc); color: #fff;
+    }
+    .v39-pop-title button[data-v49-cancel] {
+      border: none; background: transparent; cursor: pointer;
+      color: var(--ui-text-soft, #6e6e73); font-size: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      #projViewTodo .v49-pi-cd[data-cd="d10"] { color: #ff8787; background: #3b1c1c; border-color: #7a2e2e; }
+      #projViewTodo .v49-pi-cd[data-cd="d20"] { color: #ffa94d; background: #3a2a16; border-color: #7a4e1c; }
+      #projViewTodo .v49-pi-cd[data-cd="d30"] { color: #74c0fc; background: #162a3d; border-color: #26517a; }
+      #projViewTodo .v49-pi-cd[data-cd="d60"],
+      #projViewTodo .v49-pi-cd[data-cd="done"] { color: #8ce99a; background: #16301f; border-color: #2b5c38; }
+    }
+    body.dark-mode #projViewTodo .v49-pi-cd[data-cd="d10"] { color: #ff8787; background: #3b1c1c; border-color: #7a2e2e; }
+    body.dark-mode #projViewTodo .v49-pi-cd[data-cd="d20"] { color: #ffa94d; background: #3a2a16; border-color: #7a4e1c; }
+    body.dark-mode #projViewTodo .v49-pi-cd[data-cd="d30"] { color: #74c0fc; background: #162a3d; border-color: #26517a; }
+    body.dark-mode #projViewTodo .v49-pi-cd[data-cd="d60"],
+    body.dark-mode #projViewTodo .v49-pi-cd[data-cd="done"] { color: #8ce99a; background: #16301f; border-color: #2b5c38; }
   </style>
 </head>
 <body>
@@ -26960,6 +27036,56 @@ select to_regclass('public.wb_kv');</div>
     return cn(s);
   }
 
+  /* ===== V49：交付日期 / 项目排序 ===== */
+  function normDate(s) {
+    var v = String(s || '').trim().replace(/\//g, '-');
+    return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
+  }
+  function deliveryInfo(s) {
+    var d = normDate(s);
+    if (!d) return { date: '', text: '未设交付', cls: 'none' };
+    var n = Math.round((pd(d) - pd(today())) / 86400000);
+    if (n > 0) return { date: d, text: '倒计时 ' + n + ' 天',
+      cls: n <= 10 ? 'd10' : n <= 20 ? 'd20' : n <= 30 ? 'd30' : 'd60' };
+    if (n === 0) return { date: d, text: '今天交付', cls: 'd10' };
+    return { date: d, text: '已交付 ' + (-n) + ' 天', cls: 'done' };
+  }
+  /* 项目按交付日期排序：未交付（含今天）升序在前 → 已交付降序 → 未设日期最后 */
+  function cmpProj(a, b) {
+    var da = normDate(a.deliveryDate), db = normDate(b.deliveryDate), t = today();
+    var ga = !da ? 2 : (da < t ? 1 : 0), gb = !db ? 2 : (db < t ? 1 : 0);
+    if (ga !== gb) return ga - gb;
+    if (ga === 0) return da < db ? -1 : da > db ? 1 : 0;
+    if (ga === 1) return da > db ? -1 : da < db ? 1 : 0;
+    return String(a.name || '').localeCompare(String(b.name || ''));
+  }
+  /* 子任务按星级（紧急度）降序：5星加急在前，1星常规最后 */
+  function cmpStars(a, b) { return (URG[urgOf(b)] || 0) - (URG[urgOf(a)] || 0); }
+
+  /* 项目编辑弹层：名称 / 交付节点日期 / 状态 */
+  function openProjEditPop(anchor, pid) {
+    closePop();
+    var p = null;
+    getProj().forEach(function (x) { if (x.id === pid) p = x; });
+    if (!p) return;
+    state.editPid = pid;
+    var pop = document.createElement('div');
+    pop.className = 'v39-pop v49-proj-edit';
+    pop.innerHTML = '<div class="v39-pop-title">编辑项目' +
+      '<button type="button" data-v49-cancel title="关闭">✕</button></div>' +
+      '<label class="v49-field"><span>项目名称</span><input type="text" data-v49-name value="' + esc(p.name || '') + '" /></label>' +
+      '<label class="v49-field"><span>交付节点日期</span><input type="date" data-v49-delivery value="' + esc(normDate(p.deliveryDate)) + '" /></label>' +
+      '<label class="v49-field"><span>项目状态</span><select data-v49-status>' + STATUSES.map(function (s) {
+        return '<option value="' + s + '"' + (s === (p.status || '进行中') ? ' selected' : '') + '>' + s + '</option>';
+      }).join('') + '</select></label>' +
+      '<div class="v49-pop-actions"><button type="button" data-v49-cancel>取消</button>' +
+      '<button type="button" data-v49-save>保存</button></div>';
+    placePop(pop, anchor);
+    state.pop = pop;
+    var ni = pop.querySelector('[data-v49-name]');
+    if (ni) { try { ni.focus(); ni.select(); } catch (e) {} }
+  }
+
   var state = {
     openProj: {},
     openSync: {},
@@ -27196,7 +27322,7 @@ select to_regclass('public.wb_kv');</div>
   function renderWork() {
     var box = $('v39WorkBoard');
     if (!box) return;
-    var projs = getProj();
+    var projs = getProj().slice().sort(cmpProj); // V49：项目按交付日期排序
 
     // 顶部月视图数据：统计工作待办子任务截止日期
     var dayMeta = {};
@@ -27234,7 +27360,7 @@ select to_regclass('public.wb_kv');</div>
       '</div>' +
       '<div class="todo-input-row v39-add-row v44-proj-add">' +
       '  <input type="text" id="v39NewProjName" placeholder="新建项目名称（如：国网西南分部游园会）" />' +
-      '  <input type="date" id="v39NewProjDelivery" title="交付节点日期" />' +
+      '  <input type="date" id="v39NewProjDelivery" value="' + today() + '" title="交付节点日期（默认今天，可修改）" />' +
       '  <button type="button" data-v39-act="add-proj">+ 新建项目</button>' +
       '</div>';
 
@@ -27246,13 +27372,22 @@ select to_regclass('public.wb_kv');</div>
         tasks = tasks.filter(function (t) { return dueOf(t) === state.filterDate; });
         if (!tasks.length) return;
       }
+      tasks.sort(cmpStars); // V49：按星星（紧急度）自动排序，5 星在前、1 星最后
       visible++;
       var open = state.filterDate ? true : !!state.openProj[p.id];
+      /* V49：项目名后直接显示子任务条数、交付日期与倒计时/已交付天数 */
+      var di = deliveryInfo(p.deliveryDate), cnt = (p.tasks || []).length;
       html += '<div class="v39-proj' + (open ? ' open' : '') + '" data-v39-proj="' + esc(p.id) + '">' +
         '  <div class="v39-proj-head" data-v39-act="toggle-proj" data-id="' + esc(p.id) + '">' +
         '    <span class="v39-arrow">▶</span>' +
-        '    <span class="v39-proj-name">' + esc(p.name) + '</span>' +
+        '    <span class="v39-proj-name" title="' + esc(p.name) + '">' + esc(p.name) + '</span>' +
+        '    <span class="v49-proj-info">' +
+        '      <span class="v49-pi-count">子任务 ' + cnt + ' 条</span>' +
+        '      <span class="v49-pi-date">' + (di.date ? esc(di.date.replace(/-/g, '/')) : '未设交付') + '</span>' +
+        '      <span class="v49-pi-cd" data-cd="' + di.cls + '">' + esc(di.text) + '</span>' +
+        '    </span>' +
         '    <span class="v39-proj-status" data-status="' + esc(p.status || '进行中') + '" data-v39-act="cycle-status" data-id="' + esc(p.id) + '" title="点击切换项目状态">' + esc(p.status || '进行中') + '</span>' +
+        '    <button type="button" class="v39-proj-edit" data-v39-act="edit-proj" data-id="' + esc(p.id) + '" title="编辑项目">✎</button>' +
         '    <button type="button" class="v39-proj-del" data-v39-act="del-proj" data-id="' + esc(p.id) + '" title="删除项目">✖</button>' +
         '  </div>' +
         '  <div class="v39-proj-body">' +
@@ -27402,6 +27537,37 @@ select to_regclass('public.wb_kv');</div>
   function bindEvents() {
     if (_bound) return;
     _bound = true;
+    /* V49：项目编辑弹层（追加在 body，不受板块容器限制） */
+    document.addEventListener('click', function (e) {
+      var save = e.target.closest && e.target.closest('[data-v49-save]');
+      var cancel = e.target.closest && e.target.closest('[data-v49-cancel]');
+      if (!save && !cancel) return;
+      e.stopPropagation();
+      if (cancel) { state.editPid = ''; closePop(); return; }
+      var pop = state.pop;
+      if (!pop || !state.editPid) return;
+      var ni = pop.querySelector('[data-v49-name]');
+      var name = ni ? ni.value.trim() : '';
+      if (!name) { if (ni) ni.focus(); return; }
+      var dv = pop.querySelector('[data-v49-delivery]');
+      var st = pop.querySelector('[data-v49-status]');
+      var ps = getProj();
+      ps.forEach(function (p) {
+        if (p.id !== state.editPid) return;
+        p.name = name;
+        p.deliveryDate = dv ? dv.value : '';
+        if (st) p.status = st.value;
+      });
+      state.editPid = '';
+      saveProj(ps); closePop(); render();
+      try { if (window.renderTodos) window.renderTodos(); } catch (err) {}
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || !state.pop || !state.editPid) return;
+      if (!e.target.closest || !e.target.closest('.v49-proj-edit')) return;
+      var b = document.querySelector('.v49-proj-edit [data-v49-save]');
+      if (b) b.click();
+    });
     document.addEventListener('click', function (e) {
     if (!e.target.closest('#v39WorkBoard, #v39TodayBoard, #v39HeaderCal')) return;
     // 顶部常驻月视图翻月
@@ -27429,6 +27595,7 @@ select to_regclass('public.wb_kv');</div>
     e.stopPropagation();
 
     if (a === 'toggle-proj') { state.openProj[id] = !state.openProj[id]; renderWork(); }
+    else if (a === 'edit-proj') { openProjEditPop(act, id); }
     else if (a === 'toggle-sync') { state.openSync[id] = state.openSync[id] === false; renderToday(); }
     else if (a === 'cycle-status') {
       var projs = getProj();
@@ -27449,7 +27616,8 @@ select to_regclass('public.wb_kv');</div>
       if (!name) { if (nameInput) nameInput.focus(); return; }
       var dv = $('v39NewProjDelivery');
       var projs2 = getProj();
-      projs2.push({ id: uid(), name: name, status: '进行中', deliveryDate: dv ? dv.value : '', tasks: [] });
+      /* V49：新建项目默认交付日期为今天（输入框默认值），用户可改 */
+      projs2.push({ id: uid(), name: name, status: '进行中', deliveryDate: dv ? (dv.value || today()) : today(), tasks: [] });
       saveProj(projs2); render();
     }
     else if (a === 'pick-newtask-urg') {
@@ -27476,7 +27644,8 @@ select to_regclass('public.wb_kv');</div>
       projs3.forEach(function (p) {
         if (p.id !== id) return;
         p.tasks = p.tasks || [];
-        p.tasks.push({ id: uid(), name: tn || '图片待办', due: '', urgency: uVal,
+        /* V49：新增子任务默认截止今天，点日期按钮可改 */
+        p.tasks.push({ id: uid(), name: tn || '图片待办', due: today(), urgency: uVal,
           important: window.v44Map ? window.v44Map.urgToStars(uVal) : 2, done: false, img: imgData || undefined });
       });
       saveProj(projs3);
