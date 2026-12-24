@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIuiupOecn+W3peS9nOWPsCIsCiAgInNob3J0X25hbWUiOiAi5bel5L2c5Y+wIiwKICAiZGVzY3JpcHRpb24iOiAi5Zub5bed5rS75Yqo5oOF5oql5pCc6ZuG5LiO5pS/5LyB5a6i5oi3566h55CGIiwKICAic3RhcnRfdXJsIjogIi4vIiwKICAic2NvcGUiOiAiLi8iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJvcmllbnRhdGlvbiI6ICJwb3J0cmFpdCIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiI2Y1ZjVmNyIsCiAgInRoZW1lX2NvbG9yIjogIiMwMDY2Y2MiLAogICJpY29ucyI6IFsKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tMTkyLnBuZyIsCiAgICAgICJzaXplcyI6ICIxOTJ4MTkyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tNTEyLnBuZyIsCiAgICAgICJzaXplcyI6ICI1MTJ4NTEyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24uc3ZnIiwKICAgICAgInNpemVzIjogImFueSIsCiAgICAgICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiLAogICAgICAicHVycG9zZSI6ICJhbnkiCiAgICB9CiAgXQp9Cg==" />
-  <script>window.APP_VERSION = "build@1798077582";</script>
+  <script>window.APP_VERSION = "build@1798081874";</script>
   <title>DSC销售 · 项目管理工作台（完整版）</title>
   <script src="./xlsx.full.min.js"></script>
   <script>
@@ -3654,10 +3654,31 @@ body.dark-mode .project-card.dealed { border-top: 2px solid #0ca678 !important; 
       .info-icon { color: #4aa3ff; background: rgba(74, 163, 255, .16); }
     }
     /* ===== V39：工作待办 + 今日待办（紧急度体系 + 日历交互） ===== */
+    /* V40：默认保留原有待办全部功能，通过顶部切换条进入新版视图 */
     #todoBoard { display: block; }
-    #v39LegacyTodos { display: none !important; }
+    #todoBoard > .v40-viewbar {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 14px; padding: 8px 12px;
+      background: var(--card-bg); border: 1px solid var(--border-color);
+      border-radius: 12px;
+    }
+    #todoBoard > .v40-viewbar .v40-view-btn {
+      border: 1px solid var(--border-color); background: transparent;
+      color: var(--ui-text-soft, #6e6e73); padding: 6px 14px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    #todoBoard > .v40-viewbar .v40-view-btn.active {
+      background: var(--ui-primary, #0066cc); color: #fff;
+      border-color: var(--ui-primary, #0066cc);
+    }
+    #todoBoard > .v40-viewbar .v40-view-hint {
+      font-size: 12px; color: var(--ui-text-soft, #6e6e73); margin-left: auto;
+    }
+    #todoBoard.v40-classic > .v39-board { display: none !important; }
+    #todoBoard.v40-new > .v39-board { display: flex !important; }
+    #todoBoard.v40-new > #v39LegacyTodos { display: none !important; }
 
-    .v39-board { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+    .v39-board { gap: 24px; align-items: flex-start; flex-wrap: wrap; }
     .v39-mod {
       flex: 1 1 420px; min-width: 320px;
       background: var(--card-bg); border: 1px solid var(--border-color);
@@ -26810,7 +26831,16 @@ select to_regclass('public.wb_kv');</div>
     });
   }
 
-  /* ---------- DOM 挂载：隐藏原三栏，追加两模块 ---------- */
+  /* ---------- DOM 挂载：保留原三栏，追加两模块与视图切换条 ---------- */
+  function syncViewBar() {
+    var board = $('todoBoard');
+    if (!board) return;
+    var isNew = board.classList.contains('v40-new');
+    board.querySelectorAll('[data-v40-view]').forEach(function (b) {
+      b.classList.toggle('active', (b.getAttribute('data-v40-view') === 'new') === isNew);
+    });
+  }
+
   function ensureDom() {
     var board = $('todoBoard');
     if (!board) return false;
@@ -26827,6 +26857,18 @@ select to_regclass('public.wb_kv');</div>
       '<div class="v39-mod" id="v39WorkBoard"></div>' +
       '<div class="v39-mod" id="v39TodayBoard"></div>';
     board.appendChild(wrap);
+
+    var bar = document.createElement('div');
+    bar.className = 'v40-viewbar';
+    bar.innerHTML =
+      '<button type="button" class="v40-view-btn active" data-v40-view="classic">📋 原有待办</button>' +
+      '<button type="button" class="v40-view-btn" data-v40-view="new">🗂️ 工作·今日待办</button>' +
+      '<span class="v40-view-hint">原有功能完整保留，可随时切换视图</span>';
+    board.insertBefore(bar, board.firstChild);
+    var savedView = '';
+    try { savedView = localStorage.getItem('wb_todo_view') || ''; } catch (e) {}
+    board.classList.add(savedView === 'new' ? 'v40-new' : 'v40-classic');
+    syncViewBar();
     return true;
   }
 
@@ -27031,6 +27073,17 @@ select to_regclass('public.wb_kv');</div>
     if (_bound) return;
     _bound = true;
     document.addEventListener('click', function (e) {
+    var vb = e.target.closest && e.target.closest('[data-v40-view]');
+    if (vb) {
+      var bd = $('todoBoard');
+      if (!bd) return;
+      var isNew = vb.getAttribute('data-v40-view') === 'new';
+      bd.classList.toggle('v40-new', isNew);
+      bd.classList.toggle('v40-classic', !isNew);
+      try { localStorage.setItem('wb_todo_view', isNew ? 'new' : 'classic'); } catch (err) {}
+      syncViewBar();
+      return;
+    }
     if (!e.target.closest('#v39WorkBoard, #v39TodayBoard')) return;
     // 顶部常驻月视图翻月
     var mc = e.target.closest('[data-v39-mcal]');
