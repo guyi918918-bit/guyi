@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIuiupOecn+W3peS9nOWPsCIsCiAgInNob3J0X25hbWUiOiAi5bel5L2c5Y+wIiwKICAiZGVzY3JpcHRpb24iOiAi5Zub5bed5rS75Yqo5oOF5oql5pCc6ZuG5LiO5pS/5LyB5a6i5oi3566h55CGIiwKICAic3RhcnRfdXJsIjogIi4vIiwKICAic2NvcGUiOiAiLi8iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJvcmllbnRhdGlvbiI6ICJwb3J0cmFpdCIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiI2Y1ZjVmNyIsCiAgInRoZW1lX2NvbG9yIjogIiMwMDY2Y2MiLAogICJpY29ucyI6IFsKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tMTkyLnBuZyIsCiAgICAgICJzaXplcyI6ICIxOTJ4MTkyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tNTEyLnBuZyIsCiAgICAgICJzaXplcyI6ICI1MTJ4NTEyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24uc3ZnIiwKICAgICAgInNpemVzIjogImFueSIsCiAgICAgICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiLAogICAgICAicHVycG9zZSI6ICJhbnkiCiAgICB9CiAgXQp9Cg==" />
-  <script>window.APP_VERSION = "build@1798097819";</script>
+  <script>window.APP_VERSION = "build@1798113582";</script>
   <title>DSC销售 · 项目管理工作台（完整版）</title>
   <script src="./xlsx.full.min.js"></script>
   <script>
@@ -4296,6 +4296,24 @@ body.dark-mode .project-card.dealed { border-top: 2px solid #0ca678 !important; 
       #projViewTodo .v39-proj-status[data-status="已成交"] { color: #8ce99a; background: #16301f; border-color: #2b5c38; }
       #projViewTodo .v39-proj-status[data-status="已执行"] { color: #ffa94d; background: #3a2a16; border-color: #7a4e1c; }
       #projViewTodo .v39-proj-status[data-status="已完结"] { color: #ced4da; background: #2c2c2e; border-color: #495057; }
+    }
+    /* ===== V52：近期待办提醒条目补「项目简称」（默认取项目名前四个字） =====
+     * 位置在待办名称与日期之间，利用原本的空白区；名称不再撑满整行。
+     */
+    #v39HeaderCal .v45-up-item .v45-up-name { flex: 0 1 auto; min-width: 0; }
+    #v39HeaderCal .v52-up-proj {
+      flex: 0 1 auto; min-width: 0; max-width: 62px;
+      font-size: 9.5px; line-height: 1.6; padding: 0 5px;
+      border-radius: 999px; border: 1px solid rgba(0, 102, 204, .18);
+      background: rgba(0, 102, 204, .07); color: var(--ui-primary, #0066cc);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    #v39HeaderCal .v45-up-time { margin-left: auto; }
+    @media (prefers-color-scheme: dark) {
+      #v39HeaderCal .v52-up-proj { color: #74c0fc; background: rgba(116, 192, 252, .10); border-color: rgba(116, 192, 252, .28); }
+    }
+    body.dark-mode #v39HeaderCal .v52-up-proj {
+      color: #74c0fc; background: rgba(116, 192, 252, .10); border-color: rgba(116, 192, 252, .28);
     }
   </style>
 </head>
@@ -27062,6 +27080,13 @@ select to_regclass('public.wb_kv');</div>
   }
   function dueOf(t) { return t.due || ''; }
   function isOverdue(t) { return !!dueOf(t) && dueOf(t) < today() && !t.done; }
+  /* V52：提醒条目用项目简称（默认前四个字），悬停可看全名 */
+  function shortProj(name) {
+    var s = String(name || '').trim();
+    if (!s) return '';
+    var chars = Array.from ? Array.from(s) : s.split('');
+    return chars.length > 4 ? chars.slice(0, 4).join('') : s;
+  }
   /* V51：旧状态（进行中/等待对方回复/已完成）自动归一到四阶段，避免历史数据出现空档 */
   function normStatus(s) {
     var v = String(s || '').trim();
@@ -27348,7 +27373,7 @@ select to_regclass('public.wb_kv');</div>
         if (t.done) return;
         var ds = dueOf(t);
         if (!ds || ds > last || ds === t0) return; // V50：今天的待办不进提醒区
-        items.push({ name: t.name, due: ds, urg: urgOf(t) });
+        items.push({ name: t.name, due: ds, urg: urgOf(t), proj: p.name });
       });
     });
     var groups = [];
@@ -27376,6 +27401,7 @@ select to_regclass('public.wb_kv');</div>
         var md = x.due.substring(5).replace('-', '月') + '日';
         out += '<div class="v45-up-item" data-urg="' + esc(x.urg) + '" data-v45-goto="1" title="点击查看待办">' +
           '<span class="v45-up-name">' + esc(x.name) + '</span>' +
+          (x.proj ? '<span class="v52-up-proj" title="' + esc(x.proj) + '">' + esc(shortProj(x.proj)) + '</span>' : '') +
           '<span class="v45-up-time">' + md + '</span></div>';
       });
       out += '</div>';
