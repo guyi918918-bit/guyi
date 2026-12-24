@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIuiupOecn+W3peS9nOWPsCIsCiAgInNob3J0X25hbWUiOiAi5bel5L2c5Y+wIiwKICAiZGVzY3JpcHRpb24iOiAi5Zub5bed5rS75Yqo5oOF5oql5pCc6ZuG5LiO5pS/5LyB5a6i5oi3566h55CGIiwKICAic3RhcnRfdXJsIjogIi4vIiwKICAic2NvcGUiOiAiLi8iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJvcmllbnRhdGlvbiI6ICJwb3J0cmFpdCIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiI2Y1ZjVmNyIsCiAgInRoZW1lX2NvbG9yIjogIiMwMDY2Y2MiLAogICJpY29ucyI6IFsKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tMTkyLnBuZyIsCiAgICAgICJzaXplcyI6ICIxOTJ4MTkyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tNTEyLnBuZyIsCiAgICAgICJzaXplcyI6ICI1MTJ4NTEyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24uc3ZnIiwKICAgICAgInNpemVzIjogImFueSIsCiAgICAgICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiLAogICAgICAicHVycG9zZSI6ICJhbnkiCiAgICB9CiAgXQp9Cg==" />
-  <script>window.APP_VERSION = "build@1798096455";</script>
+  <script>window.APP_VERSION = "build@1798096937";</script>
   <title>DSC销售 · 项目管理工作台（完整版）</title>
   <script src="./xlsx.full.min.js"></script>
   <script>
@@ -27263,13 +27263,14 @@ select to_regclass('public.wb_kv');</div>
     return true;
   }
 
-  /* ---------- V47：近五个工作日待办提醒（顶部右侧组合面板） ----------
-   * 范围 = 从今天起 5 个工作日（跳过周六周日）+ 逾期项；
+  /* ---------- V47 / V50：近五个工作日待办提醒（顶部右侧组合面板） ----------
+   * 范围 = 从明天起 5 个工作日（跳过周六周日）+ 逾期项；
+   * V50：今天待办较多且已在「今日待办」展示，这里不再重复显示今天；
    * 分组不再用「本周 / 下周」自然周，改为具体工作日日期。
    */
   function upcomingHtml() {
     var t0 = today();
-    var wdays = [], cur = t0, guard = 0;
+    var wdays = [], cur = addDays(t0, 1), guard = 0; // V50：从明天起算，不含今天
     while (wdays.length < 5 && guard++ < 20) {
       var dw = pd(cur).getDay();
       if (dw !== 0 && dw !== 6) wdays.push(cur);
@@ -27281,7 +27282,7 @@ select to_regclass('public.wb_kv');</div>
       (p.tasks || []).forEach(function (t) {
         if (t.done) return;
         var ds = dueOf(t);
-        if (!ds || ds > last) return;
+        if (!ds || ds > last || ds === t0) return; // V50：今天的待办不进提醒区
         items.push({ name: t.name, due: ds, urg: urgOf(t) });
       });
     });
@@ -27293,7 +27294,7 @@ select to_regclass('public.wb_kv');</div>
     }
     items.forEach(function (x) {
       if (x.due < t0) groupOf('overdue', '逾期', x.due).list.push(x);
-      else if (x.due === t0) groupOf('today', '今天', x.due).list.push(x);
+      else if (x.due === t0) return; // V50：今天留给「今日待办」栏目
       else if (x.due === addDays(t0, 1)) groupOf('tomorrow', '明天', x.due).list.push(x);
       else groupOf(x.due, cn(x.due) + ' 周' + WD[(pd(x.due).getDay() + 6) % 7], x.due).list.push(x);
     });
