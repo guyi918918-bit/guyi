@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIuiupOecn+W3peS9nOWPsCIsCiAgInNob3J0X25hbWUiOiAi5bel5L2c5Y+wIiwKICAiZGVzY3JpcHRpb24iOiAi5Zub5bed5rS75Yqo5oOF5oql5pCc6ZuG5LiO5pS/5LyB5a6i5oi3566h55CGIiwKICAic3RhcnRfdXJsIjogIi4vIiwKICAic2NvcGUiOiAiLi8iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJvcmllbnRhdGlvbiI6ICJwb3J0cmFpdCIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiI2Y1ZjVmNyIsCiAgInRoZW1lX2NvbG9yIjogIiMwMDY2Y2MiLAogICJpY29ucyI6IFsKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tMTkyLnBuZyIsCiAgICAgICJzaXplcyI6ICIxOTJ4MTkyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tNTEyLnBuZyIsCiAgICAgICJzaXplcyI6ICI1MTJ4NTEyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24uc3ZnIiwKICAgICAgInNpemVzIjogImFueSIsCiAgICAgICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiLAogICAgICAicHVycG9zZSI6ICJhbnkiCiAgICB9CiAgXQp9Cg==" />
-  <script>window.APP_VERSION = "build@1798087457";</script>
+  <script>window.APP_VERSION = "build@1798087996";</script>
   <title>DSC销售 · 项目管理工作台（完整版）</title>
   <script src="./xlsx.full.min.js"></script>
   <script>
@@ -3904,6 +3904,29 @@ body.dark-mode .project-card.dealed { border-top: 2px solid #0ca678 !important; 
     body.dark-mode .v39-urg[data-urg="常规"] { background: #16301f; border-color: #2b5c38; }
     body.dark-mode .v39-task.overdue { background: rgba(224,49,49,.14); }
     body.dark-mode .v39-date-btn.overdue { background: #3b1c1c; border-color: #7a2e2e; }
+
+    /* ===== V43：月历移到顶部标题栏右侧空白区，紧凑显示 ===== */
+    .header.v39-has-cal { position: relative; padding-right: 232px; align-items: flex-start; }
+    .header.v39-has-cal > #v39HeaderCal {
+      position: absolute; right: 16px; top: 12px; width: 204px;
+      margin: 0; padding: 7px 9px; border-radius: 10px;
+      background: var(--card-bg); box-shadow: 0 2px 10px rgba(0,0,0,.06);
+      z-index: 3;
+    }
+    #v39HeaderCal .v39-cal-head { font-size: 11.5px; margin-bottom: 4px; }
+    #v39HeaderCal .v39-cal-nav button { padding: 0 6px; font-size: 11px; }
+    #v39HeaderCal .v39-cal-grid { gap: 1px; }
+    #v39HeaderCal .v39-cal-wd { font-size: 9px; padding: 0; }
+    #v39HeaderCal .v39-cal-cell { min-height: 20px; font-size: 10px; padding: 1px 0; border-radius: 5px; }
+    #v39HeaderCal .v39-cal-dots { margin-top: 0; gap: 1px; }
+    #v39HeaderCal .v39-dot { width: 4px; height: 4px; }
+    #v39HeaderCal .v39-filter-tip { margin-top: 4px; font-size: 10px; }
+    #v39WorkBoard .v39-mod-head .v39-filter-tip { margin: 0 0 0 auto; font-size: 11.5px; gap: 8px; }
+    @media (max-width: 960px) {
+      .header.v39-has-cal { padding-right: 24px; }
+      .header.v39-has-cal > #v39HeaderCal { position: static; width: 100%; margin-top: 6px; }
+      .header.v39-has-cal > #v39HeaderCal .v39-cal-cell { min-height: 30px; font-size: 11px; }
+    }
     /* ===== V42：添加行格式统一 + 标签改为紧急度 + 时间同步 ===== */
     /* 1) 左侧「工作待办」添加行与右侧「今日待办」完全一致 */
     #v39WorkBoard .v39-add-row.todo-input-row {
@@ -26915,6 +26938,16 @@ select to_regclass('public.wb_kv');</div>
     work.className = 'v39-mod';
     work.id = 'v39WorkBoard';
     board.insertBefore(work, legacy);
+
+    // V43：月历移到顶部标题栏右侧空白区，不占工作待办高度
+    var hdr = document.querySelector('.header');
+    if (hdr) {
+      var cal = document.createElement('div');
+      cal.id = 'v39HeaderCal';
+      cal.className = 'v39-monthcal';
+      hdr.appendChild(cal);
+      hdr.classList.add('v39-has-cal');
+    }
     return true;
   }
 
@@ -26941,16 +26974,20 @@ select to_regclass('public.wb_kv');</div>
     var ym = state.calMonth;
     var mLabel = ym.substring(0, 4) + '年' + parseInt(ym.substring(5, 7), 10) + '月';
 
+    var calHtml =
+      '<div class="v39-cal-head"><span>' + mLabel + '</span>' +
+      '  <span class="v39-cal-nav"><button type="button" data-v39-mcal="-1" title="上月">‹</button>' +
+      '    <button type="button" data-v39-mcal="today" title="本月">今</button>' +
+      '    <button type="button" data-v39-mcal="1" title="下月">›</button></span>' +
+      '</div>' +
+      '<div class="v39-cal-grid">' + calGridHtml(ym, state.filterDate, dayMeta, 'nav') + '</div>' +
+      (state.filterDate ? '<div class="v39-filter-tip"><span>已筛选：' + esc(cn(state.filterDate)) + '</span><button type="button" data-v39-clearfilter>取消 ✕</button></div>' : '');
+    var calBox = $('v39HeaderCal');
+    if (calBox) calBox.innerHTML = calHtml;
+
     var html =
-      '<div class="v39-mod-head"><h3>🗂️ 工作待办</h3><span class="v39-sub">唯一录入口 · 项目 → 子任务</span></div>' +
-      '<div class="v39-monthcal">' +
-      '  <div class="v39-cal-head"><span>' + mLabel + '</span>' +
-      '    <span class="v39-cal-nav"><button type="button" data-v39-mcal="-1" title="上月">‹</button>' +
-      '      <button type="button" data-v39-mcal="today" title="本月">今</button>' +
-      '      <button type="button" data-v39-mcal="1" title="下月">›</button></span>' +
-      '  </div>' +
-      '  <div class="v39-cal-grid">' + calGridHtml(ym, state.filterDate, dayMeta, 'nav') + '</div>' +
-      (state.filterDate ? '<div class="v39-filter-tip"><span>已筛选：' + esc(cn(state.filterDate)) + ' 的事项</span><button type="button" data-v39-clearfilter>取消筛选 ✕</button></div>' : '') +
+      '<div class="v39-mod-head"><h3>🗂️ 工作待办</h3><span class="v39-sub">唯一录入口 · 项目 → 子任务</span>' +
+      (state.filterDate ? '<span class="v39-filter-tip"><span>已筛选：' + esc(cn(state.filterDate)) + '</span><button type="button" data-v39-clearfilter>取消筛选 ✕</button></span>' : '') +
       '</div>';
 
     var visible = 0;
@@ -27119,7 +27156,7 @@ select to_regclass('public.wb_kv');</div>
     if (_bound) return;
     _bound = true;
     document.addEventListener('click', function (e) {
-    if (!e.target.closest('#v39WorkBoard, #v39TodayBoard')) return;
+    if (!e.target.closest('#v39WorkBoard, #v39TodayBoard, #v39HeaderCal')) return;
     // 顶部常驻月视图翻月
     var mc = e.target.closest('[data-v39-mcal]');
     if (mc) {
@@ -27230,7 +27267,7 @@ select to_regclass('public.wb_kv');</div>
   });
 
     document.addEventListener('change', function (e) {
-    if (!e.target.closest('#v39WorkBoard, #v39TodayBoard')) return;
+    if (!e.target.closest('#v39WorkBoard, #v39TodayBoard, #v39HeaderCal')) return;
     var el = e.target;
     var tf = el.getAttribute('data-v39-task-file');
     if (tf && el.files && el.files[0]) {
@@ -27286,7 +27323,7 @@ select to_regclass('public.wb_kv');</div>
   // 回车新建
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter') return;
-      if (!e.target.closest('#v39WorkBoard, #v39TodayBoard')) return;
+      if (!e.target.closest('#v39WorkBoard, #v39TodayBoard, #v39HeaderCal')) return;
       var t = e.target;
       if (t.id === 'v39NewProjName') {
         var b = document.querySelector('[data-v39-act="add-proj"]'); if (b) b.click();
