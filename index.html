@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIuiupOecn+W3peS9nOWPsCIsCiAgInNob3J0X25hbWUiOiAi5bel5L2c5Y+wIiwKICAiZGVzY3JpcHRpb24iOiAi5Zub5bed5rS75Yqo5oOF5oql5pCc6ZuG5LiO5pS/5LyB5a6i5oi3566h55CGIiwKICAic3RhcnRfdXJsIjogIi4vIiwKICAic2NvcGUiOiAiLi8iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJvcmllbnRhdGlvbiI6ICJwb3J0cmFpdCIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiI2Y1ZjVmNyIsCiAgInRoZW1lX2NvbG9yIjogIiMwMDY2Y2MiLAogICJpY29ucyI6IFsKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tMTkyLnBuZyIsCiAgICAgICJzaXplcyI6ICIxOTJ4MTkyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tNTEyLnBuZyIsCiAgICAgICJzaXplcyI6ICI1MTJ4NTEyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24uc3ZnIiwKICAgICAgInNpemVzIjogImFueSIsCiAgICAgICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiLAogICAgICAicHVycG9zZSI6ICJhbnkiCiAgICB9CiAgXQp9Cg==" />
-  <script>window.APP_VERSION = "build@1798089696";</script>
+  <script>window.APP_VERSION = "build@1798092391";</script>
   <title>DSC销售 · 项目管理工作台（完整版）</title>
   <script src="./xlsx.full.min.js"></script>
   <script>
@@ -4028,7 +4028,7 @@ body.dark-mode .project-card.dealed { border-top: 2px solid #0ca678 !important; 
     }
     #todoTagPop .tp-item:hover { background: rgba(0, 102, 204, .07); }
 
-    /* 2) 工作待办子任务星星：与今日待办 .todo-stars 一致 */
+    /* 2) V47：工作待办子任务行复用今日待办 .todo-item 排版（横排自动换行，不挤压文字） */
     .v44-stars {
       display: inline-flex; align-items: center; gap: 1px; flex: 0 0 auto;
       vertical-align: middle;
@@ -4040,13 +4040,9 @@ body.dark-mode .project-card.dealed { border-top: 2px solid #0ca678 !important; 
     }
     .v44-stars .star.active { color: var(--star-active, #f59e0b); }
     .v44-stars .star:hover { transform: scale(1.15); }
-    #v39WorkBoard .v39-task { flex-wrap: nowrap; gap: 6px; }
-    #v39WorkBoard .v39-task .v39-task-text { flex: 1 1 90px; min-width: 60px; }
-    #v39WorkBoard .v39-task .v44-stars { order: 3; }
-    #v39WorkBoard .v39-task .v39-urg-btn { order: 4; }
-    #v39WorkBoard .v39-task .todo-tag-btn { order: 5; }
-    #v39WorkBoard .v39-task .v39-date-btn { order: 6; }
-    #v39WorkBoard .v39-task .v39-task-del { order: 7; }
+    #v39WorkBoard .v39-task { flex-wrap: wrap; gap: 8px; }
+    #v39WorkBoard .v39-task .v39-task-text { flex: 1 1 auto; min-width: 140px; }
+    #v39WorkBoard .v39-task .v39-date-btn { flex: 0 0 auto; }
 
     /* 3) 新建项目行置顶，格式与今日待办添加行一致 */
     #v39WorkBoard > .v44-proj-add {
@@ -27079,37 +27075,46 @@ select to_regclass('public.wb_kv');</div>
     return true;
   }
 
-  /* ---------- V45：近期待办内容提醒（供顶部右侧组合面板） ---------- */
+  /* ---------- V47：近五个工作日待办提醒（顶部右侧组合面板） ----------
+   * 范围 = 从今天起 5 个工作日（跳过周六周日）+ 逾期项；
+   * 分组不再用「本周 / 下周」自然周，改为具体工作日日期。
+   */
   function upcomingHtml() {
     var t0 = today();
-    var base = new Date(t0 + 'T00:00:00');
+    var wdays = [], cur = t0, guard = 0;
+    while (wdays.length < 5 && guard++ < 20) {
+      var dw = pd(cur).getDay();
+      if (dw !== 0 && dw !== 6) wdays.push(cur);
+      cur = addDays(cur, 1);
+    }
+    var last = wdays[wdays.length - 1];
     var items = [];
     getProj().forEach(function (p) {
       (p.tasks || []).forEach(function (t) {
         if (t.done) return;
         var ds = dueOf(t);
-        if (!ds) return;
-        var diff = Math.round((new Date(ds + 'T00:00:00') - base) / 86400000);
-        if (diff > 14) return;
-        items.push({ name: t.name, due: ds, diff: diff, urg: urgOf(t) });
+        if (!ds || ds > last) return;
+        items.push({ name: t.name, due: ds, urg: urgOf(t) });
       });
     });
-    var groups = [
-      { key: 'overdue', title: '逾期', list: [] },
-      { key: 'today', title: '今天', list: [] },
-      { key: 'tomorrow', title: '明天', list: [] },
-      { key: 'week', title: '本周', list: [] },
-      { key: 'nextweek', title: '下周', list: [] }
-    ];
+    var groups = [];
+    function groupOf(key, title, date) {
+      var g = groups.filter(function (x) { return x.key === key; })[0];
+      if (!g) { g = { key: key, title: title, date: date, list: [] }; groups.push(g); }
+      return g;
+    }
     items.forEach(function (x) {
-      var g = x.diff < 0 ? groups[0] : x.diff === 0 ? groups[1] : x.diff === 1 ? groups[2] : x.diff <= 7 ? groups[3] : groups[4];
-      g.list.push(x);
+      if (x.due < t0) groupOf('overdue', '逾期', x.due).list.push(x);
+      else if (x.due === t0) groupOf('today', '今天', x.due).list.push(x);
+      else if (x.due === addDays(t0, 1)) groupOf('tomorrow', '明天', x.due).list.push(x);
+      else groupOf(x.due, cn(x.due) + ' 周' + WD[(pd(x.due).getDay() + 6) % 7], x.due).list.push(x);
     });
-    var out = '<div class="v45-up-title">近期待办提醒</div>';
+    groups.sort(function (a, b) { return (a.date || '').localeCompare(b.date || ''); });
+    var out = '<div class="v45-up-title">近 5 个工作日待办</div>';
     var shown = 0;
     groups.forEach(function (g) {
       if (!g.list.length || shown >= 6) return;
-      out += '<div class="v45-up-group"><div class="v45-up-group-title" data-kind="' + g.key + '">' + g.title + '</div>';
+      out += '<div class="v45-up-group"><div class="v45-up-group-title" data-kind="' + g.key + '">' + esc(g.title) + '</div>';
       g.list.sort(function (a, b) { return a.due.localeCompare(b.due) || (URG[b.urg] || 0) - (URG[a.urg] || 0); });
       g.list.forEach(function (x) {
         if (shown >= 6) return;
@@ -27121,7 +27126,7 @@ select to_regclass('public.wb_kv');</div>
       });
       out += '</div>';
     });
-    if (!shown) out += '<div class="v45-up-empty">近两周暂无待办事项</div>';
+    if (!shown) out += '<div class="v45-up-empty">近 5 个工作日暂无待办事项</div>';
     return out;
   }
 
@@ -27202,16 +27207,18 @@ select to_regclass('public.wb_kv');</div>
         tasks.map(function (t) {
           var od = isOverdue(t);
           var u = urgOf(t);
-          var stars = (window.v44Map ? window.v44Map.starsHtml(t.important || window.v44Map.urgToStars(u),
+          /* V47：星级严格按紧急度标准（5加急/4紧急/2中等/1常规），与今日待办一致 */
+          var stars = (window.v44Map ? window.v44Map.starsHtml(window.v44Map.urgToStars(u),
             ' data-v44-task-star="1" data-id="' + esc(t.id) + '" data-proj="' + esc(p.id) + '"') : '');
-          return '<div class="v39-task' + (t.done ? ' done' : '') + (od ? ' overdue' : '') + '">' +
-            '  <input type="checkbox" ' + (t.done ? 'checked' : '') + ' data-v39-task-check="' + esc(t.id) + '" data-proj="' + esc(p.id) + '" />' +
-            '  <span class="v39-task-text">' + esc(t.name) + (t.img ? '<img class="v42-task-img" src="' + esc(t.img) + '" alt="附件图片" />' : '') + '</span>' +
+          /* V47：复用今日待办 .todo-item 排版（横排 + 自动换行），不再挤压文字 */
+          return '<div class="todo-item v39-task' + (t.done ? ' done' : '') + (od ? ' overdue' : '') + '">' +
+            '  <input type="checkbox" class="todo-check" ' + (t.done ? 'checked' : '') + ' data-v39-task-check="' + esc(t.id) + '" data-proj="' + esc(p.id) + '" />' +
+            '  <span class="todo-text v39-task-text">' + esc(t.name) + (t.img ? '<img class="v42-task-img" src="' + esc(t.img) + '" alt="附件图片" />' : '') + '</span>' +
             stars +
-            '  <span class="todo-urg-chip v39-urg" data-urg="' + esc(u) + '">' + esc(u) + '</span>' +
-            '  <button type="button" class="todo-tag-btn" data-v44-task-tag="1" data-id="' + esc(t.id) + '" data-proj="' + esc(p.id) + '" title="设置紧急度">🏷️</button>' +
+            '  <span class="todo-labels"><span class="todo-urg-chip" data-urg="' + esc(u) + '">' + esc(u) + '</span>' +
+            '    <button type="button" class="todo-tag-btn" data-v44-task-tag="1" data-id="' + esc(t.id) + '" data-proj="' + esc(p.id) + '" title="设置紧急度">🏷️</button></span>' +
             '  <button type="button" class="v39-date-btn' + (od ? ' overdue' : '') + (!t.due ? ' empty' : '') + '" data-v39-act="date-task" data-id="' + esc(t.id) + '" data-proj="' + esc(p.id) + '" title="设置截止日期">📅 ' + esc(relLabel(t.due)) + '</button>' +
-            '  <button type="button" class="v39-task-del" data-v39-act="del-task" data-id="' + esc(t.id) + '" data-proj="' + esc(p.id) + '" title="删除子任务">✖</button>' +
+            '  <span class="todo-actions"><button type="button" class="del-todo v39-task-del" data-v39-act="del-task" data-id="' + esc(t.id) + '" data-proj="' + esc(p.id) + '" title="删除子任务">✖</button></span>' +
             '</div>';
         }).join('') +
         '  </div>' +
@@ -27606,13 +27613,14 @@ select to_regclass('public.wb_kv');</div>
         '<div class="v42-sync-body">' + g.items.map(function (x) {
           var od = dueOf(x) < t;
           var u = urgOf(x);
-          var stars = window.v44Map ? window.v44Map.starsHtml(x.important || window.v44Map.urgToStars(u),
+          var stars = window.v44Map ? window.v44Map.starsHtml(window.v44Map.urgToStars(u),
             ' data-v44-task-star="1" data-id="' + esc(x.id) + '" data-proj="' + esc(g.proj.id) + '"') : '';
-          return '<div class="v42-sync-item' + (od ? ' overdue' : '') + '">' +
-            '  <input type="checkbox" data-v42-check="' + esc(x.id) + '" data-proj="' + esc(g.proj.id) + '" />' +
-            '  <span class="v42-sync-text">' + esc(x.name) + '</span>' +
+          /* V47：同步区条目与今日待办 .todo-item 同款排版 / 星级 / 紧急度 */
+          return '<div class="todo-item v42-sync-item' + (od ? ' overdue' : '') + '">' +
+            '  <input type="checkbox" class="todo-check" data-v42-check="' + esc(x.id) + '" data-proj="' + esc(g.proj.id) + '" />' +
+            '  <span class="todo-text v42-sync-text">' + esc(x.name) + '</span>' +
             stars +
-            '  <span class="v39-urg" data-urg="' + esc(u) + '">' + esc(u) + '</span>' +
+            '  <span class="todo-labels"><span class="todo-urg-chip" data-urg="' + esc(u) + '">' + esc(u) + '</span></span>' +
             '  <span class="v42-sync-date">📅 ' + esc(dueOf(x)) + (od ? ' 逾期' : '') + '</span>' +
             '</div>';
         }).join('') + '</div></div>';
