@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIuiupOecn+W3peS9nOWPsCIsCiAgInNob3J0X25hbWUiOiAi5bel5L2c5Y+wIiwKICAiZGVzY3JpcHRpb24iOiAi5Zub5bed5rS75Yqo5oOF5oql5pCc6ZuG5LiO5pS/5LyB5a6i5oi3566h55CGIiwKICAic3RhcnRfdXJsIjogIi4vIiwKICAic2NvcGUiOiAiLi8iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJvcmllbnRhdGlvbiI6ICJwb3J0cmFpdCIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiI2Y1ZjVmNyIsCiAgInRoZW1lX2NvbG9yIjogIiMwMDY2Y2MiLAogICJpY29ucyI6IFsKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tMTkyLnBuZyIsCiAgICAgICJzaXplcyI6ICIxOTJ4MTkyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tNTEyLnBuZyIsCiAgICAgICJzaXplcyI6ICI1MTJ4NTEyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24uc3ZnIiwKICAgICAgInNpemVzIjogImFueSIsCiAgICAgICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiLAogICAgICAicHVycG9zZSI6ICJhbnkiCiAgICB9CiAgXQp9Cg==" />
-  <script>window.APP_VERSION = "build@1798096937";</script>
+  <script>window.APP_VERSION = "build@1798097819";</script>
   <title>DSC销售 · 项目管理工作台（完整版）</title>
   <script src="./xlsx.full.min.js"></script>
   <script>
@@ -4252,6 +4252,51 @@ body.dark-mode .project-card.dealed { border-top: 2px solid #0ca678 !important; 
     body.dark-mode #projViewTodo .v49-pi-cd[data-cd="d30"] { color: #74c0fc; background: #162a3d; border-color: #26517a; }
     body.dark-mode #projViewTodo .v49-pi-cd[data-cd="d60"],
     body.dark-mode #projViewTodo .v49-pi-cd[data-cd="done"] { color: #8ce99a; background: #16301f; border-color: #2b5c38; }
+    /* ===== V51：项目状态四阶段 + 上方编辑开关（避免误触） =====
+     * 参考今日待办：编辑/删除/排序按钮默认隐藏，点标题栏「✏️ 编辑」后才出现。
+     */
+    #v39WorkBoard .v39-mod-head .v51-head-ops {
+      margin-left: auto; display: flex; align-items: center; gap: 6px; flex: 0 0 auto;
+    }
+    #v39WorkBoard .v51-edit-toggle,
+    #v39WorkBoard .v51-sort-toggle {
+      font-family: inherit;
+      border: 1px solid var(--border-color); background: var(--card-bg);
+      color: var(--ui-text-soft, #6e6e73);
+      font-size: 11.5px; font-weight: 700; line-height: 1.6;
+      padding: 2px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+      transition: background .15s, color .15s, border-color .15s;
+    }
+    #v39WorkBoard .v51-edit-toggle:hover,
+    #v39WorkBoard .v51-sort-toggle:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+    #v39WorkBoard.v51-edit-on .v51-edit-toggle {
+      color: var(--ui-primary, #0066cc); border-color: var(--ui-primary, #0066cc);
+    }
+
+    /* 行内操作按钮：默认隐藏，编辑模式显示 */
+    #v39WorkBoard:not(.v51-edit-on) .v51-proj-ops { display: none !important; }
+    #v39WorkBoard:not(.v51-edit-on) .v39-task > .todo-actions { display: none !important; }
+    #v39WorkBoard.v51-edit-on .v51-proj-ops {
+      display: inline-flex; align-items: center; gap: 2px; flex: 0 0 auto;
+    }
+    #v39WorkBoard .v51-move {
+      border: 1px solid var(--border-color); background: var(--card-bg);
+      color: var(--ui-text-soft, #6e6e73); font-size: 9px; line-height: 1.5;
+      padding: 0 3px; border-radius: 5px; cursor: pointer;
+    }
+    #v39WorkBoard .v51-move:hover { background: var(--ui-primary, #0066cc); color: #fff; border-color: var(--ui-primary, #0066cc); }
+
+    /* 项目状态四阶段配色（旧值由 normStatus 归一，这里只定义新四态） */
+    #projViewTodo .v39-proj-status[data-status="待成交"] { color: #1971c2; background: #e9f3ff; border-color: #bcd8f5; }
+    #projViewTodo .v39-proj-status[data-status="已成交"] { color: #2b8a3e; background: #eafaf0; border-color: #b2f2bb; font-weight: 800; }
+    #projViewTodo .v39-proj-status[data-status="已执行"] { color: #d9480f; background: #fff4e6; border-color: #ffd8a8; }
+    #projViewTodo .v39-proj-status[data-status="已完结"] { color: #495057; background: #f1f3f5; border-color: #dee2e6; }
+    @media (prefers-color-scheme: dark) {
+      #projViewTodo .v39-proj-status[data-status="待成交"] { color: #74c0fc; background: #162a3d; border-color: #26517a; }
+      #projViewTodo .v39-proj-status[data-status="已成交"] { color: #8ce99a; background: #16301f; border-color: #2b5c38; }
+      #projViewTodo .v39-proj-status[data-status="已执行"] { color: #ffa94d; background: #3a2a16; border-color: #7a4e1c; }
+      #projViewTodo .v39-proj-status[data-status="已完结"] { color: #ced4da; background: #2c2c2e; border-color: #495057; }
+    }
   </style>
 </head>
 <body>
@@ -4282,12 +4327,12 @@ body.dark-mode .project-card.dealed { border-top: 2px solid #0ca678 !important; 
     </div>
   </div>
 
-      <!-- ===== 七大板块导航 ===== -->
+      <!-- ===== 七大板块导航（V51：项目管理固定第一且为首页） ===== -->
     <div class="tab-bar" id="topNavBar">
-      <button class="top-tab active" data-tab="dash">🛰️ 情报搜集</button>
-      <button class="top-tab" data-tab="inspire">💡 灵感早报</button>
+      <button class="top-tab active" data-tab="projects">📌 项目管理</button>
       <button class="top-tab" data-tab="work">🗓️ 工作看板</button>
-      <button class="top-tab" data-tab="projects">📌 项目管理</button>
+      <button class="top-tab" data-tab="dash">🛰️ 情报搜集</button>
+      <button class="top-tab" data-tab="inspire">💡 灵感早报</button>
       <button class="top-tab" data-tab="clients">👥 客户管理</button>
       <button class="top-tab" data-tab="recycle">🗑️ 回收站</button>
     </div>
@@ -10484,11 +10529,12 @@ select to_regclass('public.wb_kv');</div>
       /* ============================================================
        * [V5] 设置：导航排序与显示（目录）
        * ============================================================ */
+      /* V51：项目管理固定第一，首页即项目管理 → 待办 */
       var DEFAULT_NAV = [
+        { id: 'projects', label: '📌 项目管理', visible: true },
+        { id: 'work', label: '🗓️ 工作看板', visible: true },
         { id: 'dash', label: '🛰️ 情报搜集', visible: true },
         { id: 'inspire', label: '💡 灵感早报', visible: true },
-        { id: 'work', label: '🗓️ 工作看板', visible: true },
-        { id: 'projects', label: '📌 项目管理', visible: true },
         { id: 'clients', label: '👥 客户管理', visible: true },
         { id: 'recycle', label: '🗑️ 回收站', visible: true }
       ];
@@ -25917,7 +25963,8 @@ select to_regclass('public.wb_kv');</div>
   var HIDDEN_KEY = 'wb_proj_tabs';       // 隐藏的子标签 id 数组
   var ORDER_KEY = 'wb_proj_tabs_order';  // 子标签顺序数组
   var PROJECTS_KEY = 'sport_projects';
-  var TAB_LABELS = { kanban: '📊 看板', list: '📋 项目列表' };
+  /* V51：待办为默认首个子视图，设置里也能正确显示名称 */
+  var TAB_LABELS = { todo: '✅ 待办', kanban: '📊 看板', list: '📋 项目列表' };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -26007,7 +26054,8 @@ select to_regclass('public.wb_kv');</div>
   function getView() {
     var v = null;
     try { v = localStorage.getItem(VIEW_KEY); } catch (e) {}
-    return (v === 'kanban' || v === 'list') ? v : 'list';
+    /* V51：认识 'todo' 视图，默认视图固定为待办（否则 tryInit 会把首页拉回项目列表） */
+    return (v === 'kanban' || v === 'list' || v === 'todo') ? v : 'todo';
   }
 
   // ---------- 子标签显示设置（显隐 + 排序） ----------
@@ -26966,7 +27014,8 @@ select to_regclass('public.wb_kv');</div>
 
   var PROJ_KEY = 'wb_work_projects';
   var TODO_KEY = 'sport_todos';
-  var STATUSES = ['进行中', '等待对方回复', '已完成'];
+  /* V51：项目状态四阶段：待成交 → 已成交 → 已执行 → 已完结 */
+  var STATUSES = ['待成交', '已成交', '已执行', '已完结'];
   var URG = { '加急': 4, '紧急': 3, '中等': 2, '常规': 1 };
   var URG_LIST = ['加急', '紧急', '中等', '常规'];
   var WD = ['一', '二', '三', '四', '五', '六', '日'];
@@ -27013,6 +27062,13 @@ select to_regclass('public.wb_kv');</div>
   }
   function dueOf(t) { return t.due || ''; }
   function isOverdue(t) { return !!dueOf(t) && dueOf(t) < today() && !t.done; }
+  /* V51：旧状态（进行中/等待对方回复/已完成）自动归一到四阶段，避免历史数据出现空档 */
+  function normStatus(s) {
+    var v = String(s || '').trim();
+    if (STATUSES.indexOf(v) >= 0) return v;
+    if (v === '已完成' || v === '交付完成') return '已完结';
+    return '待成交';
+  }
 
   // 排序：截止日期升序 → 紧急度（加急>紧急>中等>常规）
   function cmpTask(a, b) {
@@ -27076,7 +27132,7 @@ select to_regclass('public.wb_kv');</div>
       '<label class="v49-field"><span>项目名称</span><input type="text" data-v49-name value="' + esc(p.name || '') + '" /></label>' +
       '<label class="v49-field"><span>交付节点日期</span><input type="date" data-v49-delivery value="' + esc(normDate(p.deliveryDate)) + '" /></label>' +
       '<label class="v49-field"><span>项目状态</span><select data-v49-status>' + STATUSES.map(function (s) {
-        return '<option value="' + s + '"' + (s === (p.status || '进行中') ? ' selected' : '') + '>' + s + '</option>';
+        return '<option value="' + s + '"' + (s === normStatus(p.status) ? ' selected' : '') + '>' + s + '</option>';
       }).join('') + '</select></label>' +
       '<div class="v49-pop-actions"><button type="button" data-v49-cancel>取消</button>' +
       '<button type="button" data-v49-save>保存</button></div>';
@@ -27086,6 +27142,13 @@ select to_regclass('public.wb_kv');</div>
     if (ni) { try { ni.focus(); ni.select(); } catch (e) {} }
   }
 
+  /* V51：编辑模式默认关闭（避免误触）；手动排序偏好本地记忆 */
+  function manualOrderSaved() {
+    try { return localStorage.getItem('wb_work_projects_manual') === '1'; } catch (e) { return false; }
+  }
+  function saveManualOrder(on) {
+    try { localStorage.setItem('wb_work_projects_manual', on ? '1' : '0'); } catch (e) {}
+  }
   var state = {
     openProj: {},
     openSync: {},
@@ -27093,7 +27156,9 @@ select to_regclass('public.wb_kv');</div>
     filterDate: '',
     pop: null,
     newTaskUrg: {},
-    taskImg: {}
+    taskImg: {},
+    editMode: false,
+    manualOrder: manualOrderSaved()
   };
 
   function closePop() {
@@ -27323,7 +27388,9 @@ select to_regclass('public.wb_kv');</div>
   function renderWork() {
     var box = $('v39WorkBoard');
     if (!box) return;
-    var projs = getProj().slice().sort(cmpProj); // V49：项目按交付日期排序
+    /* V51：默认按交付日期排序；编辑模式下可切到手动排序（▲▼ 调整） */
+    var projs = getProj().slice();
+    if (!state.manualOrder) projs.sort(cmpProj);
 
     // 顶部月视图数据：统计工作待办子任务截止日期
     var dayMeta = {};
@@ -27358,7 +27425,11 @@ select to_regclass('public.wb_kv');</div>
     var html =
       '<div class="v39-mod-head"><h3>🗂️ 工作待办</h3><span class="v39-sub">唯一录入口 · 项目 → 子任务</span>' +
       (state.filterDate ? '<span class="v39-filter-tip"><span>已筛选：' + esc(cn(state.filterDate)) + '</span><button type="button" data-v39-clearfilter>取消筛选 ✕</button></span>' : '') +
-      '</div>' +
+      /* V51：编辑开关与排序切换统一放在上方标题栏，行内按钮默认隐藏 */
+      '<span class="v51-head-ops">' +
+      '  <button type="button" class="todo-edit-btn ip v51-edit-toggle" data-v39-act="toggle-edit" title="显示/隐藏编辑、删除、排序按钮">' + (state.editMode ? '✅ 完成' : '✏️ 编辑') + '</button>' +
+      (state.editMode ? '  <button type="button" class="v51-sort-toggle" data-v39-act="toggle-sort" title="切换项目排序方式">' + (state.manualOrder ? '↻ 按交付日期排序' : '↕ 手动排序') + '</button>' : '') +
+      '</span></div>' +
       '<div class="todo-input-row v39-add-row v44-proj-add">' +
       '  <input type="text" id="v39NewProjName" placeholder="新建项目名称（如：国网西南分部游园会）" />' +
       '  <input type="date" id="v39NewProjDelivery" value="' + today() + '" title="交付节点日期（默认今天，可修改）" />' +
@@ -27387,9 +27458,14 @@ select to_regclass('public.wb_kv');</div>
         '      <span class="v49-pi-date">' + (di.date ? esc(di.date.replace(/-/g, '/')) : '未设交付') + '</span>' +
         '      <span class="v49-pi-cd" data-cd="' + di.cls + '">' + esc(di.text) + '</span>' +
         '    </span>' +
-        '    <span class="v39-proj-status" data-status="' + esc(p.status || '进行中') + '" data-v39-act="cycle-status" data-id="' + esc(p.id) + '" title="点击切换项目状态">' + esc(p.status || '进行中') + '</span>' +
-        '    <button type="button" class="v39-proj-edit" data-v39-act="edit-proj" data-id="' + esc(p.id) + '" title="编辑项目">✎</button>' +
-        '    <button type="button" class="v39-proj-del" data-v39-act="del-proj" data-id="' + esc(p.id) + '" title="删除项目">✖</button>' +
+        '    <span class="v39-proj-status" data-status="' + esc(normStatus(p.status)) + '" data-v39-act="cycle-status" data-id="' + esc(p.id) + '" title="点击切换项目状态">' + esc(normStatus(p.status)) + '</span>' +
+        /* V51：编辑 / 删除 / 排序按钮仅在编辑模式显示，避免误触 */
+        '    <span class="v51-proj-ops">' +
+        '      <button type="button" class="v51-move" data-v39-act="move-proj" data-dir="-1" data-id="' + esc(p.id) + '" title="上移项目">▲</button>' +
+        '      <button type="button" class="v51-move" data-v39-act="move-proj" data-dir="1" data-id="' + esc(p.id) + '" title="下移项目">▼</button>' +
+        '      <button type="button" class="v39-proj-edit" data-v39-act="edit-proj" data-id="' + esc(p.id) + '" title="编辑项目">✎</button>' +
+        '      <button type="button" class="v39-proj-del" data-v39-act="del-proj" data-id="' + esc(p.id) + '" title="删除项目">✖</button>' +
+        '    </span>' +
         '  </div>' +
         '  <div class="v39-proj-body">' +
         '    <div class="v39-proj-meta"><span>交付节点日期</span>' +
@@ -27426,6 +27502,7 @@ select to_regclass('public.wb_kv');</div>
     html += '</div>';
 
     box.innerHTML = html;
+    box.classList.toggle('v51-edit-on', !!state.editMode); // V51：行内操作按钮显隐
   }
 
   /* ---------- 今日待办渲染 ---------- */
@@ -27595,6 +27672,25 @@ select to_regclass('public.wb_kv');</div>
     var projId = act.getAttribute('data-proj');
     e.stopPropagation();
 
+    /* V51：上方编辑开关 / 排序切换 / 手动上下移 */
+    if (a === 'toggle-edit') { state.editMode = !state.editMode; renderWork(); return; }
+    else if (a === 'toggle-sort') {
+      state.manualOrder = !state.manualOrder;
+      saveManualOrder(state.manualOrder);
+      renderWork();
+      return;
+    }
+    else if (a === 'move-proj') {
+      var arr = getProj(), i = -1, j;
+      arr.forEach(function (p, k) { if (p.id === id) i = k; });
+      if (i < 0) return;
+      j = i + (act.getAttribute('data-dir') === '-1' ? -1 : 1);
+      if (j < 0 || j >= arr.length) return;
+      var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+      if (!state.manualOrder) { state.manualOrder = true; saveManualOrder(true); }
+      saveProj(arr); render();
+      return;
+    }
     if (a === 'toggle-proj') { state.openProj[id] = !state.openProj[id]; renderWork(); }
     else if (a === 'edit-proj') { openProjEditPop(act, id); }
     else if (a === 'toggle-sync') { state.openSync[id] = state.openSync[id] === false; renderToday(); }
@@ -27602,7 +27698,7 @@ select to_regclass('public.wb_kv');</div>
       var projs = getProj();
       projs.forEach(function (p) {
         if (p.id !== id) return;
-        var i = STATUSES.indexOf(p.status || '进行中');
+        var i = STATUSES.indexOf(normStatus(p.status));
         p.status = STATUSES[(i + 1) % STATUSES.length];
       });
       saveProj(projs); renderWork();
@@ -27618,7 +27714,7 @@ select to_regclass('public.wb_kv');</div>
       var dv = $('v39NewProjDelivery');
       var projs2 = getProj();
       /* V49：新建项目默认交付日期为今天（输入框默认值），用户可改 */
-      projs2.push({ id: uid(), name: name, status: '进行中', deliveryDate: dv ? (dv.value || today()) : today(), tasks: [] });
+      projs2.push({ id: uid(), name: name, status: '待成交', deliveryDate: dv ? (dv.value || today()) : today(), tasks: [] });
       saveProj(projs2); render();
     }
     else if (a === 'pick-newtask-urg') {
@@ -28296,6 +28392,72 @@ select to_regclass('public.wb_kv');</div>
   setTimeout(init, 900);
   /* 极低开销的兜底：任何重绘时序下都保证 title 与单行省略配套 */
   setInterval(stamp, 1500);
+})();
+
+</script>
+<script>
+/* ===== V51：首页默认视图固化 =====
+ * 打开首页（含刷新、版本更新后）= 「项目管理」在顶层导航第一且激活 +
+ * 「✅ 待办」在项目管理子标签第一且激活。
+ * 固定写入导航目录 / 子标签顺序 / 当前视图，避免被各自的历史偏好或初始化时序改回第二项。
+ */
+(function () {
+  'use strict';
+  var NAV = [
+    { id: 'projects', label: '📌 项目管理', visible: true },
+    { id: 'work',     label: '🗓️ 工作看板', visible: true },
+    { id: 'dash',     label: '🛰️ 情报搜集', visible: true },
+    { id: 'inspire',  label: '💡 灵感早报', visible: true },
+    { id: 'clients',  label: '👥 客户管理', visible: true },
+    { id: 'recycle',  label: '🗑️ 回收站',   visible: true }
+  ];
+  var SUB_ORDER = ['todo', 'list', 'kanban'];
+  function $(id) { return document.getElementById(id); }
+
+  function pin() {
+    /* 1) 三个偏好键固定（每次加载都写，刷新/更新后仍是这个顺序） */
+    try {
+      localStorage.setItem('wb_nav_catalog', JSON.stringify(NAV));
+      localStorage.setItem('wb_proj_view', 'todo');
+      localStorage.setItem('wb_proj_tabs_order', JSON.stringify(SUB_ORDER));
+      var hidden = [];
+      try { hidden = JSON.parse(localStorage.getItem('wb_proj_tabs') || '[]') || []; } catch (e) {}
+      if (Array.isArray(hidden) && hidden.indexOf('todo') >= 0) {
+        localStorage.setItem('wb_proj_tabs', JSON.stringify(hidden.filter(function (x) { return x !== 'todo'; })));
+      }
+    } catch (e) {}
+
+    /* 2) DOM 顺序：顶层项目管理第一，待办子标签第一 */
+    var bar = $('topNavBar');
+    if (bar) {
+      NAV.forEach(function (item) {
+        var b = bar.querySelector('.top-tab[data-tab="' + item.id + '"]');
+        if (!b) return;
+        b.style.display = item.visible === false ? 'none' : '';
+        bar.appendChild(b);
+      });
+    }
+    var sb = $('projSubbar');
+    if (sb) {
+      var t = sb.querySelector('.proj-subtab[data-pv="todo"]');
+      if (t && sb.firstChild !== t) sb.insertBefore(t, sb.firstChild);
+      var cfg = $('pvtSettingsBtn');
+      if (cfg) SUB_ORDER.forEach(function (id) {
+        var b = sb.querySelector('.proj-subtab[data-pv="' + id + '"]');
+        if (b && b !== t) sb.insertBefore(b, cfg);
+      });
+    }
+
+    /* 3) 激活：项目管理 → 待办 */
+    try { if (window.showTop) window.showTop('projects'); } catch (e) {}
+    try { if (window.showProjView) window.showProjView('todo'); } catch (e) {}
+    if (bar) bar.querySelectorAll('.top-tab').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-tab') === 'projects');
+    });
+  }
+
+  /* 各注入脚本有 250~300ms 的 retry 初始化，多次幂等兜底 */
+  [0, 350, 1000, 1500].forEach(function (t) { setTimeout(pin, t); });
 })();
 
 </script></body>
