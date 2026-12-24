@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIuiupOecn+W3peS9nOWPsCIsCiAgInNob3J0X25hbWUiOiAi5bel5L2c5Y+wIiwKICAiZGVzY3JpcHRpb24iOiAi5Zub5bed5rS75Yqo5oOF5oql5pCc6ZuG5LiO5pS/5LyB5a6i5oi3566h55CGIiwKICAic3RhcnRfdXJsIjogIi4vIiwKICAic2NvcGUiOiAiLi8iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJvcmllbnRhdGlvbiI6ICJwb3J0cmFpdCIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiI2Y1ZjVmNyIsCiAgInRoZW1lX2NvbG9yIjogIiMwMDY2Y2MiLAogICJpY29ucyI6IFsKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tMTkyLnBuZyIsCiAgICAgICJzaXplcyI6ICIxOTJ4MTkyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tNTEyLnBuZyIsCiAgICAgICJzaXplcyI6ICI1MTJ4NTEyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24uc3ZnIiwKICAgICAgInNpemVzIjogImFueSIsCiAgICAgICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiLAogICAgICAicHVycG9zZSI6ICJhbnkiCiAgICB9CiAgXQp9Cg==" />
-  <script>window.APP_VERSION = "build@1798083897";</script>
+  <script>window.APP_VERSION = "build@1798087457";</script>
   <title>DSC销售 · 项目管理工作台（完整版）</title>
   <script src="./xlsx.full.min.js"></script>
   <script>
@@ -3904,6 +3904,82 @@ body.dark-mode .project-card.dealed { border-top: 2px solid #0ca678 !important; 
     body.dark-mode .v39-urg[data-urg="常规"] { background: #16301f; border-color: #2b5c38; }
     body.dark-mode .v39-task.overdue { background: rgba(224,49,49,.14); }
     body.dark-mode .v39-date-btn.overdue { background: #3b1c1c; border-color: #7a2e2e; }
+    /* ===== V42：添加行格式统一 + 标签改为紧急度 + 时间同步 ===== */
+    /* 1) 左侧「工作待办」添加行与右侧「今日待办」完全一致 */
+    #v39WorkBoard .v39-add-row.todo-input-row {
+      display: flex; gap: 8px; margin-bottom: 10px; align-items: center; flex-wrap: wrap;
+      padding: 0; border-top: none;
+    }
+    #v39WorkBoard .v39-add-row input[type="text"],
+    #v39WorkBoard .v39-add-row input[type="date"] {
+      flex: 1; min-width: 100px; padding: 6px 10px;
+      border: 1px solid var(--input-border); border-radius: 6px;
+      font-size: 13px; background: var(--input-bg); color: var(--text-color);
+    }
+    #v39WorkBoard .v39-add-row input[type="date"] { flex: 0 1 148px; }
+    #v39WorkBoard .v39-add-row > button:not(.img-btn):not(.v39-urg-pick) {
+      padding: 6px 14px; border: none; border-radius: 6px;
+      background: var(--tab-active); color: #fff;
+      font-size: 13px; font-weight: 400; cursor: pointer; white-space: nowrap;
+    }
+    #v39WorkBoard .v39-add-row > button:not(.img-btn):not(.v39-urg-pick):hover {
+      filter: brightness(1.08);
+    }
+    #v39WorkBoard .v39-add-row .img-btn {
+      background: var(--tab-bg); color: var(--text-color); font-size: 18px;
+      padding: 4px 10px; border: none; border-radius: 6px; cursor: pointer;
+    }
+    #v39WorkBoard .v39-add-row .v39-urg-pick {
+      border: none; background: transparent; padding: 0; cursor: pointer;
+    }
+
+    /* 2) 原有待办：标签改为四级紧急度（加急红/紧急橙/中等蓝/常规绿） */
+    .todo-urg-chip {
+      display: inline-block; padding: 1px 7px; border-radius: 999px;
+      border: 1px solid; font-size: 11px; font-weight: 700;
+      white-space: nowrap; margin-right: 4px;
+    }
+    .todo-urg-chip[data-urg="加急"] { color: #e03131; background: #fff0f0; border-color: #ffc9c9; }
+    .todo-urg-chip[data-urg="紧急"] { color: #d9480f; background: #fff4e6; border-color: #ffd8a8; }
+    .todo-urg-chip[data-urg="中等"] { color: #1971c2; background: #e9f3ff; border-color: #bcd8f5; }
+    .todo-urg-chip[data-urg="常规"] { color: #2b8a3e; background: #eafaf0; border-color: #b2f2bb; }
+    #todoTagPop { min-width: 150px; }
+    #todoTagPop .tp-item { display: flex; align-items: center; gap: 8px; padding: 5px 8px; cursor: pointer; }
+    #todoTagPop .tp-item:hover { background: rgba(0,102,204,.07); }
+    .tp-urg-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: 0 0 10px; }
+    .tp-urg-dot[data-urg="加急"], .v39-dot[data-urg="加急"] { background: #e03131; }
+    .tp-urg-dot[data-urg="紧急"], .v39-dot[data-urg="紧急"] { background: #f08c00; }
+    .tp-urg-dot[data-urg="中等"], .v39-dot[data-urg="中等"] { background: #1971c2; }
+    .tp-urg-dot[data-urg="常规"], .v39-dot[data-urg="常规"] { background: #2b8a3e; }
+
+    /* 3) 时间同步：工作待办 → 今日待办 */
+    .v42-sync-box { margin-bottom: 10px; }
+    .v42-sync-grp { border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 8px; overflow: hidden; }
+    .v42-sync-head {
+      display: flex; align-items: center; gap: 6px; padding: 7px 10px;
+      background: var(--card-bg); cursor: pointer; font-size: 13px; font-weight: 700;
+    }
+    .v42-sync-head .v42-arrow { font-size: 10px; width: 12px; display: inline-block; transition: transform .15s; }
+    .v42-sync-grp:not(.collapsed) .v42-arrow { transform: rotate(90deg); }
+    .v42-sync-grp.collapsed .v42-sync-body { display: none; }
+    .v42-sync-body { padding: 6px 8px; }
+    .v42-sync-item {
+      display: flex; align-items: center; gap: 6px; padding: 5px 6px;
+      border-radius: 6px; font-size: 12.5px; flex-wrap: wrap;
+    }
+    .v42-sync-item.overdue { background: rgba(224,49,49,.10); color: #c92a2a; }
+    .v42-sync-item .v42-sync-text { flex: 1; min-width: 90px; }
+    .v42-sync-item .v42-sync-date { font-size: 11px; opacity: .8; white-space: nowrap; }
+    .v42-sync-item .v39-urg { font-size: 10.5px; padding: 1px 6px; }
+    .v42-sync-tip { font-size: 11.5px; color: var(--ui-text-soft, #6e6e73); padding: 2px 6px 6px; }
+    .v42-task-img { display: block; max-width: 100%; max-height: 120px; margin: 4px 0; border-radius: 6px; }
+
+    @media (prefers-color-scheme: dark) {
+      .todo-urg-chip[data-urg="加急"] { background: #3b1c1c; border-color: #7a2e2e; color: #ff8787; }
+      .todo-urg-chip[data-urg="紧急"] { background: #3a2a16; border-color: #7a4e1c; color: #ffa94d; }
+      .todo-urg-chip[data-urg="中等"] { background: #162a3d; border-color: #26517a; color: #74c0fc; }
+      .todo-urg-chip[data-urg="常规"] { background: #16301f; border-color: #2b5c38; color: #8ce99a; }
+    }
   </style>
 </head>
 <body>
@@ -25091,7 +25167,8 @@ select to_regclass('public.wb_kv');</div>
   var AUTOSORT_KEY = 'wb_todo_autosort';
   var FILTER_KEY = 'wb_todo_filter';
   var PERF_KEY = 'sport_perf_month';
-  var LABELS = ['临时插入', '项目类', '客户对接', '资料报送'];
+  var URGENCIES = ['加急', '紧急', '中等', '常规']; // 标签改为四级紧急度（V42）
+  function urgencyOf(t) { return URGENCIES.indexOf(t.urgency) >= 0 ? t.urgency : '中等'; }
   var TYPE_NAMES = { daily: '今日', weekly: '本周', monthly: '本月' };
 
   function $(id) { return document.getElementById(id); }
@@ -25147,10 +25224,9 @@ select to_regclass('public.wb_kv');</div>
    * 3) 标签（多选）
    * ============================================================ */
   function labelChipsHtml(t) {
-    var chips = (t.labels || []).map(function (l) {
-      return '<span class="todo-label-chip">' + esc(l) + '</span>';
-    }).join('');
-    return chips + '<button type="button" class="todo-tag-btn" data-id="' + t.id + '" title="设置标签">🏷️</button>';
+    var u = urgencyOf(t);
+    return '<span class="todo-urg-chip" data-urg="' + u + '">' + u + '</span>' +
+      '<button type="button" class="todo-tag-btn" data-id="' + t.id + '" title="设置紧急度">🏷️</button>';
   }
   var tagPop = null;
   function closeTagPop() { if (tagPop) { tagPop.remove(); tagPop = null; } }
@@ -25161,26 +25237,25 @@ select to_regclass('public.wb_kv');</div>
     if (!t) return;
     tagPop = document.createElement('div');
     tagPop.id = 'todoTagPop';
-    tagPop.innerHTML = '<div class="tp-title">标签（可多选）</div>' + LABELS.map(function (l) {
-      var on = (t.labels || []).indexOf(l) >= 0;
-      return '<label class="tp-item"><input type="checkbox" value="' + l + '"' + (on ? ' checked' : '') + '><span>' + l + '</span></label>';
+    tagPop.innerHTML = '<div class="tp-title">紧急度（单选）</div>' + URGENCIES.map(function (u) {
+      var on = urgencyOf(t) === u;
+      return '<label class="tp-item" data-urg="' + u + '"><input type="radio" name="todoUrg" value="' + u + '"' +
+        (on ? ' checked' : '') + '><span class="tp-urg-dot" data-urg="' + u + '"></span><span>' + u + '</span></label>';
     }).join('');
     document.body.appendChild(tagPop);
     var r = btn.getBoundingClientRect();
     tagPop.style.left = Math.min(r.left, window.innerWidth - 190) + 'px';
     tagPop.style.top = Math.min(r.bottom + 6, window.innerHeight - 190) + 'px';
     tagPop.addEventListener('change', function (e) {
-      var cb = e.target;
-      if (cb.tagName !== 'INPUT') return;
-      var todos = getTodos();
+      var rd = e.target;
+      if (rd.tagName !== 'INPUT' || rd.type !== 'radio') return;
+      var todos2 = getTodos();
       var it = null;
-      todos.forEach(function (x) { if (x.id === todoId) it = x; });
+      todos2.forEach(function (x) { if (x.id === todoId) it = x; });
       if (!it) return;
-      it.labels = it.labels || [];
-      var i = it.labels.indexOf(cb.value);
-      if (cb.checked && i < 0) it.labels.push(cb.value);
-      if (!cb.checked && i >= 0) it.labels.splice(i, 1);
-      saveTodos(todos);
+      it.urgency = rd.value;
+      saveTodos(todos2);
+      closeTagPop();
       if (window.renderTodos) window.renderTodos();
     });
     setTimeout(function () {
@@ -26682,7 +26757,9 @@ select to_regclass('public.wb_kv');</div>
     openSync: {},
     calMonth: today().substring(0, 7),
     filterDate: '',
-    pop: null
+    pop: null,
+    newTaskUrg: {},
+    taskImg: {}
   };
 
   function closePop() {
@@ -26902,19 +26979,20 @@ select to_regclass('public.wb_kv');</div>
           var od = isOverdue(t);
           return '<div class="v39-task' + (t.done ? ' done' : '') + (od ? ' overdue' : '') + '">' +
             '  <input type="checkbox" ' + (t.done ? 'checked' : '') + ' data-v39-task-check="' + esc(t.id) + '" data-proj="' + esc(p.id) + '" />' +
-            '  <span class="v39-task-text">' + esc(t.name) + '</span>' +
+            '  <span class="v39-task-text">' + esc(t.name) + (t.img ? '<img class="v42-task-img" src="' + esc(t.img) + '" alt="附件图片" />' : '') + '</span>' +
             '  <button type="button" class="v39-urg-btn" data-v39-act="urg-task" data-id="' + esc(t.id) + '" data-proj="' + esc(p.id) + '" title="设置紧急度">' +
             '    <span class="v39-urg" data-urg="' + esc(urgOf(t)) + '">' + esc(urgOf(t)) + '</span></button>' +
             '  <button type="button" class="v39-date-btn' + (od ? ' overdue' : '') + (!t.due ? ' empty' : '') + '" data-v39-act="date-task" data-id="' + esc(t.id) + '" data-proj="' + esc(p.id) + '" title="设置截止日期">📅 ' + esc(relLabel(t.due)) + '</button>' +
             '  <button type="button" class="v39-task-del" data-v39-act="del-task" data-id="' + esc(t.id) + '" data-proj="' + esc(p.id) + '" title="删除子任务">✖</button>' +
             '</div>';
         }).join('') +
-        '    <div class="v39-add-row">' +
-        '      <input type="text" data-v39-newtask="' + esc(p.id) + '" placeholder="新增子任务..." />' +
-        '      <select data-v39-newtask-urg="' + esc(p.id) + '">' + URG_LIST.map(function (u) {
-          return '<option value="' + u + '"' + (u === '中等' ? ' selected' : '') + '>' + u + '</option>';
-        }).join('') + '</select>' +
-        '      <button type="button" data-v39-act="add-task" data-id="' + esc(p.id) + '">添加子任务</button>' +
+        '    <div class="todo-input-row v39-add-row">' +
+        '      <input type="text" data-v39-newtask="' + esc(p.id) + '" placeholder="输入待办..." />' +
+        '      <button type="button" class="v39-urg-pick" data-v39-act="pick-newtask-urg" data-id="' + esc(p.id) + '" title="点击切换紧急度">' +
+        '        <span class="v39-urg" data-urg="' + esc(state.newTaskUrg[p.id] || '中等') + '">' + esc(state.newTaskUrg[p.id] || '中等') + '</span></button>' +
+        '      <button type="button" data-v39-act="add-task" data-id="' + esc(p.id) + '">添加</button>' +
+        '      <button type="button" class="img-btn" data-v39-act="task-img" data-id="' + esc(p.id) + '" title="添加图片">🖼️</button>' +
+        '      <input type="file" accept="image/*" style="display:none" data-v39-task-file="' + esc(p.id) + '" />' +
         '    </div>' +
         '  </div>' +
         '</div>';
@@ -26922,7 +27000,7 @@ select to_regclass('public.wb_kv');</div>
     if (!visible) html += '<div class="v39-empty">' + (state.filterDate ? '这一天暂无工作待办事项' : '暂无项目，请在下方新建') + '</div>';
     html += '</div>';
 
-    html += '<div class="v39-add-row" style="margin-top:12px;border-top:none;padding-top:0">' +
+    html += '<div class="todo-input-row v39-add-row" style="margin-top:12px">' +
       '  <input type="text" id="v39NewProjName" placeholder="新建项目名称（如：国网西南分部游园会）" />' +
       '  <input type="date" id="v39NewProjDelivery" title="交付节点日期" />' +
       '  <button type="button" data-v39-act="add-proj">+ 新建项目</button>' +
@@ -27090,20 +27168,37 @@ select to_regclass('public.wb_kv');</div>
       projs2.push({ id: uid(), name: name, status: '进行中', deliveryDate: dv ? dv.value : '', tasks: [] });
       saveProj(projs2); render();
     }
+    else if (a === 'pick-newtask-urg') {
+      var cur = state.newTaskUrg[id] || '中等';
+      var order = ['常规', '中等', '紧急', '加急'];
+      var next = order[(order.indexOf(cur) + 1) % order.length];
+      state.newTaskUrg[id] = next;
+      var uSpan = act.querySelector('.v39-urg');
+      if (uSpan) { uSpan.setAttribute('data-urg', next); uSpan.textContent = next; }
+      return;
+    }
+    else if (a === 'task-img') {
+      var fi = document.querySelector('[data-v39-task-file="' + id + '"]');
+      if (fi) fi.click();
+      return;
+    }
     else if (a === 'add-task') {
       var inp = document.querySelector('[data-v39-newtask="' + id + '"]');
       var tn = inp ? inp.value.trim() : '';
-      if (!tn) { if (inp) inp.focus(); return; }
-      var uSel = document.querySelector('[data-v39-newtask-urg="' + id + '"]');
+      var imgData = state.taskImg[id] || '';
+      if (!tn && !imgData) { if (inp) inp.focus(); return; }
+      var uVal = state.newTaskUrg[id] || '中等';
       var projs3 = getProj();
       projs3.forEach(function (p) {
         if (p.id !== id) return;
         p.tasks = p.tasks || [];
-        p.tasks.push({ id: uid(), name: tn, due: '', urgency: uSel ? uSel.value : '中等', done: false });
+        p.tasks.push({ id: uid(), name: tn || '图片待办', due: '', urgency: uVal, done: false, img: imgData || undefined });
       });
       saveProj(projs3);
+      delete state.taskImg[id];
       state.openProj[id] = true;
       render();
+      try { if (window.renderTodos) window.renderTodos(); } catch (err) {}
     }
     else if (a === 'del-task') {
       var projs4 = getProj();
@@ -27137,11 +27232,21 @@ select to_regclass('public.wb_kv');</div>
     document.addEventListener('change', function (e) {
     if (!e.target.closest('#v39WorkBoard, #v39TodayBoard')) return;
     var el = e.target;
+    var tf = el.getAttribute('data-v39-task-file');
+    if (tf && el.files && el.files[0]) {
+      (function (pid, file) {
+        var fr = new FileReader();
+        fr.onload = function () { state.taskImg[pid] = String(fr.result || ''); };
+        fr.readAsDataURL(file);
+      })(tf, el.files[0]);
+      return;
+    }
     var dv = el.getAttribute('data-v39-delivery');
     if (dv) {
       var projs = getProj();
       projs.forEach(function (p) { if (p.id === dv) p.deliveryDate = el.value; });
       saveProj(projs); renderWork();
+      try { if (window.renderTodos) window.renderTodos(); } catch (err) {}
       return;
     }
     var chk = el.getAttribute('data-v39-task-check');
@@ -27155,6 +27260,7 @@ select to_regclass('public.wb_kv');</div>
         });
       });
       saveProj(projs2); render();
+      try { if (window.renderTodos) window.renderTodos(); } catch (err) {}
       return;
     }
     var sc = el.getAttribute('data-v39-sync-check');
@@ -27207,6 +27313,136 @@ select to_regclass('public.wb_kv');</div>
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 100); });
   else setTimeout(init, 100);
   setTimeout(init, 600);
+})();
+
+</script>
+<script>
+/* ===== V42：时间同步 —— 工作待办中截止日期 ≤ 今天的未完成子任务自动汇入「今日待办」 =====
+ * 规则：按项目分组折叠，组头「项目名 · 未完成数」；只读（不在同步区新建）；
+ * 逾期标红置顶；排序 = 截止日期升序 → 紧急度（加急>紧急>中等>常规）；
+ * 勾选完成两侧同步、不产生重复数据。
+ */
+(function () {
+  'use strict';
+  var PROJ_KEY = 'wb_work_projects';
+  var URG = { '加急': 4, '紧急': 3, '中等': 2, '常规': 1 };
+  var URG_LIST = ['加急', '紧急', '中等', '常规'];
+
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function dstr(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function today() { return dstr(new Date()); }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function getProj() {
+    try { var v = JSON.parse(localStorage.getItem(PROJ_KEY) || '[]'); return Array.isArray(v) ? v : []; }
+    catch (e) { return []; }
+  }
+  function saveProj(a) {
+    try { localStorage.setItem(PROJ_KEY, JSON.stringify(a)); } catch (e) {}
+    try { if (window.setStorage) window.setStorage(PROJ_KEY, a); } catch (e) {}
+    try { if (window.markDirty) window.markDirty(PROJ_KEY); } catch (e) {}
+  }
+  function dueOf(t) { return String(t.due || ''); }
+  function urgOf(t) { return URG_LIST.indexOf(t.urgency) >= 0 ? t.urgency : '中等'; }
+  function cmpTask(a, b) {
+    var da = dueOf(a) || '9999-12-31', db = dueOf(b) || '9999-12-31';
+    if (da !== db) return da < db ? -1 : 1;
+    return (URG[urgOf(b)] || 0) - (URG[urgOf(a)] || 0);
+  }
+
+  var collapsed = {};
+
+  function syncRender() {
+    var ul = $('todoDailyList');
+    if (!ul) return;
+    Array.prototype.forEach.call(ul.querySelectorAll('.v42-sync-box'), function (el) { el.remove(); });
+
+    var projs = getProj(), t = today(), groups = [], total = 0;
+    projs.forEach(function (p) {
+      var items = (p.tasks || []).filter(function (x) {
+        return !x.done && dueOf(x) && dueOf(x) <= t;
+      });
+      if (!items.length) return;
+      items.sort(cmpTask);
+      groups.push({ proj: p, items: items });
+      total += items.length;
+    });
+    if (!groups.length) return;
+    groups.sort(function (a, b) { return cmpTask(a.items[0], b.items[0]); });
+
+    var box = document.createElement('div');
+    box.className = 'v42-sync-box';
+    var html = '<div class="v42-sync-tip">🗂️ 工作待办时间同步（截止日期 ≤ 今天 · 共 ' + total + ' 项）</div>';
+    groups.forEach(function (g) {
+      var folded = !!collapsed[g.proj.id];
+      html += '<div class="v42-sync-grp' + (folded ? ' collapsed' : '') + '" data-v42-proj="' + esc(g.proj.id) + '">' +
+        '<div class="v42-sync-head" data-v42-toggle="' + esc(g.proj.id) + '">' +
+        '  <span class="v42-arrow">▶</span><span>' + esc(g.proj.name) + ' · ' + g.items.length + '</span></div>' +
+        '<div class="v42-sync-body">' + g.items.map(function (x) {
+          var od = dueOf(x) < t;
+          return '<div class="v42-sync-item' + (od ? ' overdue' : '') + '">' +
+            '  <input type="checkbox" data-v42-check="' + esc(x.id) + '" data-proj="' + esc(g.proj.id) + '" />' +
+            '  <span class="v42-sync-text">' + esc(x.name) + '</span>' +
+            '  <span class="v39-urg" data-urg="' + esc(urgOf(x)) + '">' + esc(urgOf(x)) + '</span>' +
+            '  <span class="v42-sync-date">📅 ' + esc(dueOf(x)) + (od ? ' 逾期' : '') + '</span>' +
+            '</div>';
+        }).join('') + '</div></div>';
+    });
+    box.innerHTML = html;
+    ul.insertBefore(box, ul.firstChild);
+  }
+
+  document.addEventListener('click', function (e) {
+    var tg = e.target.closest && e.target.closest('[data-v42-toggle]');
+    if (!tg) return;
+    var pid = tg.getAttribute('data-v42-toggle');
+    collapsed[pid] = !collapsed[pid];
+    var grp = tg.closest('.v42-sync-grp');
+    if (grp) grp.classList.toggle('collapsed', !!collapsed[pid]);
+  });
+
+  document.addEventListener('change', function (e) {
+    var cb = e.target.closest && e.target.closest('[data-v42-check]');
+    if (!cb) return;
+    var tid = cb.getAttribute('data-v42-check'), pid = cb.getAttribute('data-proj');
+    var projs = getProj();
+    projs.forEach(function (p) {
+      if (p.id !== pid) return;
+      (p.tasks || []).forEach(function (x) {
+        if (x.id === tid) { x.done = cb.checked; x.doneAt = cb.checked ? new Date().toISOString() : null; }
+      });
+    });
+    saveProj(projs);
+    try { if (window.renderTodos) window.renderTodos(); } catch (err) {}
+    syncRender();
+  });
+
+  var origRenderTodos = window.renderTodos;
+  if (typeof origRenderTodos === 'function') {
+    window.renderTodos = function () {
+      var r = origRenderTodos.apply(this, arguments);
+      try { syncRender(); } catch (e) { console.warn('[v42 sync]', e); }
+      return r;
+    };
+  }
+
+  function init() { syncRender(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 200); });
+  else setTimeout(init, 200);
+  setTimeout(init, 800);
+
+  // 工作待办自身重绘不经过 renderTodos，轻量轮询数据变更保持同步
+  var last = '';
+  setInterval(function () {
+    try {
+      var cur = localStorage.getItem(PROJ_KEY) || '[]';
+      if (cur !== last) { last = cur; syncRender(); }
+    } catch (e) {}
+  }, 1000);
 })();
 
 </script></body>
