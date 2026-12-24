@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIuiupOecn+W3peS9nOWPsCIsCiAgInNob3J0X25hbWUiOiAi5bel5L2c5Y+wIiwKICAiZGVzY3JpcHRpb24iOiAi5Zub5bed5rS75Yqo5oOF5oql5pCc6ZuG5LiO5pS/5LyB5a6i5oi3566h55CGIiwKICAic3RhcnRfdXJsIjogIi4vIiwKICAic2NvcGUiOiAiLi8iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJvcmllbnRhdGlvbiI6ICJwb3J0cmFpdCIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiI2Y1ZjVmNyIsCiAgInRoZW1lX2NvbG9yIjogIiMwMDY2Y2MiLAogICJpY29ucyI6IFsKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tMTkyLnBuZyIsCiAgICAgICJzaXplcyI6ICIxOTJ4MTkyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tNTEyLnBuZyIsCiAgICAgICJzaXplcyI6ICI1MTJ4NTEyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24uc3ZnIiwKICAgICAgInNpemVzIjogImFueSIsCiAgICAgICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiLAogICAgICAicHVycG9zZSI6ICJhbnkiCiAgICB9CiAgXQp9Cg==" />
-  <script>window.APP_VERSION = "build@1798089189";</script>
+  <script>window.APP_VERSION = "build@1798089696";</script>
   <title>DSC销售 · 项目管理工作台（完整版）</title>
   <script src="./xlsx.full.min.js"></script>
   <script>
@@ -4115,6 +4115,12 @@ body.dark-mode .project-card.dealed { border-top: 2px solid #0ca678 !important; 
       .header.v39-has-cal > #v39HeaderCal { position: static; width: 100%; margin-top: 6px; }
       #v39HeaderCal .v45-upcoming-pane { max-height: none; }
     }
+    /* ===== V46：待办视图完整显示 + 隐藏项目列表专属操作栏 ===== */
+    /* base 的 .panel 默认 display:none 且 showTop 会移除 .show；
+       待办已整体迁入项目管理，由 .proj-view.active 控制显隐即可 */
+    #projViewTodo #panel-todo { display: block !important; }
+    /* 「新建项目 / 刷新列表 / 导出项目 / 筛选」属于项目列表，待办视图不显示 */
+    #projToolbar.v46-todo-view .pt-actions { display: none !important; }
   </style>
 </head>
 <body>
@@ -23304,13 +23310,15 @@ select to_regclass('public.wb_kv');</div>
   function showTop(tab) {
     TOP.forEach(function (t) { var p = $("panel-" + t); if (p) p.classList.remove("show"); });
     if (tab !== "work") {
-      WORK_SUBS.forEach(function (s) { var p = $("panel-" + s); if (p) p.classList.remove("show"); });
+      // V46：panel-todo 已迁入项目管理，不再参与日常工作面板显隐
+      WORK_SUBS.forEach(function (s) { if (s === "todo") return; var p = $("panel-" + s); if (p) p.classList.remove("show"); });
     }
     var p = $("panel-" + tab); if (p) p.classList.add("show");
     // V7/V21：待办看板已移入「日常工作 → ✅ 待办」子标签（panel-todo）；
-    // 若仍处于顶级（todotab.js 未注入成功的兜底），保持仅在日常工作板块显示
+    // V46：待办已整体迁入「项目管理」，不再由本兜底逻辑隐藏（否则待办视图空白）
+    // 若仍处于顶级（todotab.js 未注入成功的兜底），保持仅在原板块显示
     var tb = $("todoBoard");
-    if (tb && !tb.closest("#workInner")) tb.style.display = (tab === "work") ? "" : "none";
+    if (tb && !tb.closest("#workInner") && !tb.closest("#panel-projects")) tb.style.display = (tab === "work") ? "" : "none";
     document.querySelectorAll(".top-tab").forEach(function (b) { b.classList.toggle("active", b.dataset.tab === tab); });
     try {
       if (tab === "work") {
@@ -23334,7 +23342,8 @@ select to_regclass('public.wb_kv');</div>
     } catch (e) { /* 个别渲染异常不阻断导航 */ }
   }
   function showSub(sub) {
-    WORK_SUBS.forEach(function (s) { var p = $("panel-" + s); if (p) p.classList.remove("show"); });
+    // V46：panel-todo 已迁入项目管理，不受日常工作子标签切换影响
+    WORK_SUBS.forEach(function (s) { if (s === "todo") return; var p = $("panel-" + s); if (p) p.classList.remove("show"); });
     var p = $("panel-" + sub); if (p) p.classList.add("show");
     document.querySelectorAll("#workBar .sub-tab").forEach(function (b) { b.classList.toggle("active", b.dataset.sub === sub); });
     currentSub = sub;
@@ -27860,6 +27869,21 @@ select to_regclass('public.wb_kv');</div>
   function $(id) { return document.getElementById(id); }
   function q(sel) { return document.querySelector(sel); }
 
+  /* V46：同步视图外壳状态
+   * - 待办视图时隐藏项目列表专属的 .pt-actions（新建项目/刷新/导出/筛选）
+   * - 清掉导航兜底残留的 #todoBoard 内联 display:none，并补回 .show 类
+   */
+  function syncViewChrome(isTodo) {
+    var tb = $('projToolbar');
+    if (tb) tb.classList.toggle('v46-todo-view', !!isTodo);
+    if (isTodo) {
+      var pt = $('panel-todo');
+      if (pt) pt.classList.add('show');
+      var bd = $('todoBoard');
+      if (bd && bd.style.display === 'none') bd.style.display = '';
+    }
+  }
+
   function ensureTodoView() {
     var panel = $('panel-projects');
     var bar = $('projSubbar');
@@ -27911,11 +27935,13 @@ select to_regclass('public.wb_kv');</div>
           document.querySelectorAll('#projSubbar .proj-subtab').forEach(function (b) {
             b.classList.toggle('active', b.getAttribute('data-pv') === 'todo');
           });
+          syncViewChrome(true);
           try { if (window.renderTodos) window.renderTodos(); } catch (e) {}
           try { if (window.v39Render) window.v39Render(); } catch (e) {}
           return;
         }
         if (viewTodo) viewTodo.classList.remove('active');
+        syncViewChrome(false);
         return orig.apply(this, arguments);
       };
       wrapped.__v45 = true;
@@ -27930,6 +27956,8 @@ select to_regclass('public.wb_kv');</div>
     if (!bar) return;
     var btn = bar.querySelector('.proj-subtab[data-pv="todo"]');
     if (btn && bar.firstChild !== btn) bar.insertBefore(btn, bar.firstChild);
+    var v = $('projViewTodo');
+    syncViewChrome(!!v && v.classList.contains('active'));
   }
 
   function tryInit(times) {
@@ -27940,6 +27968,12 @@ select to_regclass('public.wb_kv');</div>
     }
     if (times > 0) setTimeout(function () { tryInit(times - 1); }, 250);
   }
+
+  /* 补齐各脚本初始化时序差异导致的外壳状态 */
+  setTimeout(function () {
+    var v = $('projViewTodo');
+    if (v && v.classList.contains('active')) syncViewChrome(true);
+  }, 1200);
 
   /* 点击顶部近期待办提醒 → 切到项目管理 → 待办视图 */
   document.addEventListener('click', function (e) {
