@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIuiupOecn+W3peS9nOWPsCIsCiAgInNob3J0X25hbWUiOiAi5bel5L2c5Y+wIiwKICAiZGVzY3JpcHRpb24iOiAi5Zub5bed5rS75Yqo5oOF5oql5pCc6ZuG5LiO5pS/5LyB5a6i5oi3566h55CGIiwKICAic3RhcnRfdXJsIjogIi4vIiwKICAic2NvcGUiOiAiLi8iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJvcmllbnRhdGlvbiI6ICJwb3J0cmFpdCIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiI2Y1ZjVmNyIsCiAgInRoZW1lX2NvbG9yIjogIiMwMDY2Y2MiLAogICJpY29ucyI6IFsKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tMTkyLnBuZyIsCiAgICAgICJzaXplcyI6ICIxOTJ4MTkyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tNTEyLnBuZyIsCiAgICAgICJzaXplcyI6ICI1MTJ4NTEyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24uc3ZnIiwKICAgICAgInNpemVzIjogImFueSIsCiAgICAgICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiLAogICAgICAicHVycG9zZSI6ICJhbnkiCiAgICB9CiAgXQp9Cg==" />
-  <script>window.APP_VERSION = "build@1798092391";</script>
+  <script>window.APP_VERSION = "build@1798095535";</script>
   <title>DSC销售 · 项目管理工作台（完整版）</title>
   <script src="./xlsx.full.min.js"></script>
   <script>
@@ -4117,6 +4117,65 @@ body.dark-mode .project-card.dealed { border-top: 2px solid #0ca678 !important; 
     #projViewTodo #panel-todo { display: block !important; }
     /* 「新建项目 / 刷新列表 / 导出项目 / 筛选」属于项目列表，待办视图不显示 */
     #projToolbar.v46-todo-view .pt-actions { display: none !important; }
+    /* ===== V48：一条待办尽量保持单行，不出现转行 =====
+     * 适用于待办视图内的三类条目：今日/周/月待办 li、工作待办子任务 .v39-task、
+     * 时间同步区 .v42-sync-item。控件紧凑化，文字弹性收缩并省略，鼠标悬停可看全文。
+     */
+    #projViewTodo .todo-item {
+      flex-wrap: nowrap !important;
+      gap: 5px !important;
+      padding: 6px 8px;
+      min-width: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: thin;
+    }
+    /* 文字：吃掉剩余宽度，永不换行，过长显示省略号 */
+    #projViewTodo .todo-item > .todo-text {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      white-space: nowrap !important;
+      word-break: normal !important;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 13px;
+    }
+    /* 其余控件一律保持原有尺寸、不收缩、不换行 */
+    #projViewTodo .todo-item > .todo-check,
+    #projViewTodo .todo-item > .todo-stars,
+    #projViewTodo .todo-item > .todo-labels,
+    #projViewTodo .todo-item > .todo-actions,
+    #projViewTodo .todo-item > .v39-date-btn,
+    #projViewTodo .todo-item > .v42-sync-date,
+    #projViewTodo .todo-item > .todo-auto-tag,
+    #projViewTodo .todo-item > .todo-images {
+      flex: 0 0 auto !important;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    /* 各控件紧凑化：省出宽度给文字，减少换行概率 */
+    #projViewTodo .todo-item > .todo-check { width: 15px; height: 15px; }
+    #projViewTodo .todo-item .todo-stars { gap: 0; }
+    #projViewTodo .todo-item .todo-stars .star { font-size: 12.5px; }
+    #projViewTodo .todo-item .todo-labels { gap: 2px; flex-wrap: nowrap; }
+    #projViewTodo .todo-item .todo-urg-chip {
+      padding: 0 5px; margin-right: 0; font-size: 10.5px; line-height: 1.7;
+    }
+    #projViewTodo .todo-item .todo-tag-btn { padding: 0 2px; font-size: 11px; }
+    #projViewTodo .todo-item .v39-date-btn { padding: 1px 6px; font-size: 10.5px; }
+    #projViewTodo .todo-item .v42-sync-date { font-size: 10.5px; }
+    #projViewTodo .todo-item .todo-auto-tag { font-size: 10px; }
+    #projViewTodo .todo-item .todo-actions { gap: 2px; }
+    #projViewTodo .todo-item .todo-actions button { padding: 1px 5px; font-size: 12px; }
+
+    /* 附件图片：同行缩略显示，点击仍可放大查看，不再撑出第二行 */
+    #projViewTodo .todo-item > .todo-images { flex-wrap: nowrap; gap: 3px; margin-top: 0; }
+    #projViewTodo .todo-item > .todo-images img { max-height: 24px; max-width: 36px; }
+    #projViewTodo .todo-item .v42-task-img {
+      display: inline-block; max-height: 22px; max-width: 34px;
+      margin: 0; vertical-align: middle; cursor: zoom-in;
+    }
   </style>
 </head>
 <body>
@@ -25414,6 +25473,9 @@ select to_regclass('public.wb_kv');</div>
     document.querySelectorAll('#todoBoard li.todo-item').forEach(function (li) {
       var t = byId[li.dataset.id];
       if (!t) return;
+      /* V48：单行省略后，鼠标悬停仍可看到完整待办名称 */
+      var tx = li.querySelector('.todo-text');
+      if (tx && tx.textContent.trim()) tx.setAttribute('title', tx.textContent.trim());
       if (li.querySelector('.todo-tag-btn')) return; // 已加过
       var holder = document.createElement('span');
       holder.className = 'todo-labels';
@@ -27210,10 +27272,10 @@ select to_regclass('public.wb_kv');</div>
           /* V47：星级严格按紧急度标准（5加急/4紧急/2中等/1常规），与今日待办一致 */
           var stars = (window.v44Map ? window.v44Map.starsHtml(window.v44Map.urgToStars(u),
             ' data-v44-task-star="1" data-id="' + esc(t.id) + '" data-proj="' + esc(p.id) + '"') : '');
-          /* V47：复用今日待办 .todo-item 排版（横排 + 自动换行），不再挤压文字 */
+          /* V48：单行紧凑排版（不转行），文本过长省略但 title 保留全文 */
           return '<div class="todo-item v39-task' + (t.done ? ' done' : '') + (od ? ' overdue' : '') + '">' +
             '  <input type="checkbox" class="todo-check" ' + (t.done ? 'checked' : '') + ' data-v39-task-check="' + esc(t.id) + '" data-proj="' + esc(p.id) + '" />' +
-            '  <span class="todo-text v39-task-text">' + esc(t.name) + (t.img ? '<img class="v42-task-img" src="' + esc(t.img) + '" alt="附件图片" />' : '') + '</span>' +
+            '  <span class="todo-text v39-task-text" title="' + esc(t.name) + '">' + esc(t.name) + (t.img ? '<img class="v42-task-img" src="' + esc(t.img) + '" alt="附件图片" />' : '') + '</span>' +
             stars +
             '  <span class="todo-labels"><span class="todo-urg-chip" data-urg="' + esc(u) + '">' + esc(u) + '</span>' +
             '    <button type="button" class="todo-tag-btn" data-v44-task-tag="1" data-id="' + esc(t.id) + '" data-proj="' + esc(p.id) + '" title="设置紧急度">🏷️</button></span>' +
@@ -27615,10 +27677,10 @@ select to_regclass('public.wb_kv');</div>
           var u = urgOf(x);
           var stars = window.v44Map ? window.v44Map.starsHtml(window.v44Map.urgToStars(u),
             ' data-v44-task-star="1" data-id="' + esc(x.id) + '" data-proj="' + esc(g.proj.id) + '"') : '';
-          /* V47：同步区条目与今日待办 .todo-item 同款排版 / 星级 / 紧急度 */
+          /* V48：同步区条目同款单行紧凑排版 / 星级 / 紧急度 */
           return '<div class="todo-item v42-sync-item' + (od ? ' overdue' : '') + '">' +
             '  <input type="checkbox" class="todo-check" data-v42-check="' + esc(x.id) + '" data-proj="' + esc(g.proj.id) + '" />' +
-            '  <span class="todo-text v42-sync-text">' + esc(x.name) + '</span>' +
+            '  <span class="todo-text v42-sync-text" title="' + esc(x.name) + '">' + esc(x.name) + '</span>' +
             stars +
             '  <span class="todo-labels"><span class="todo-urg-chip" data-urg="' + esc(u) + '">' + esc(u) + '</span></span>' +
             '  <span class="v42-sync-date">📅 ' + esc(dueOf(x)) + (od ? ' 逾期' : '') + '</span>' +
@@ -28002,6 +28064,68 @@ select to_regclass('public.wb_kv');</div>
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { tryInit(30); });
   else tryInit(30);
   setTimeout(function () { tryInit(30); }, 800);
+})();
+
+</script>
+<script>
+/* ===== V48：待办单行布局的行为兜底 =====
+ * 1) 所有待办条目的文本补 title，单行省略后鼠标悬停仍可看到完整内容
+ * 2) 工作待办子任务的附件缩略图点击放大（复用 base 的 viewImage）
+ */
+(function () {
+  'use strict';
+  function root() { return document.getElementById('projViewTodo') || document.getElementById('todoBoard'); }
+  function stamp() {
+    var r = root();
+    if (!r) return;
+    Array.prototype.forEach.call(r.querySelectorAll('.todo-item .todo-text'), function (el) {
+      var s = (el.textContent || '').trim();
+      if (s && el.getAttribute('title') !== s) el.setAttribute('title', s);
+    });
+  }
+  var pending = null;
+  function schedule() {
+    if (pending) return;
+    pending = setTimeout(function () { pending = null; stamp(); }, 0);
+  }
+  function init() {
+    stamp();
+    /* 观察整个 body：待办板块可能被其他脚本迁移/重建，绑定单一节点会失效 */
+    if (window.MutationObserver) {
+      try {
+        var mo = new MutationObserver(schedule);
+        mo.observe(document.body, { childList: true, subtree: true });
+      } catch (e) {}
+    }
+    /* 原生 renderTodos 重绘后立刻补齐 title（不等 observer 节流） */
+    var orig = window.renderTodos;
+    if (typeof orig === 'function' && !orig.__v48) {
+      var wrapped = function () { var r = orig.apply(this, arguments); schedule(); return r; };
+      wrapped.__v48 = true;
+      window.renderTodos = wrapped;
+    }
+  }
+  /* 悬停时懒补 title，兜住所有重绘时序 */
+  document.addEventListener('mouseover', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('.todo-item .todo-text') : null;
+    if (!el) return;
+    var s = (el.textContent || '').trim();
+    if (s && el.getAttribute('title') !== s) el.setAttribute('title', s);
+  });
+  document.addEventListener('click', function (e) {
+    var img = e.target && e.target.closest ? e.target.closest('.todo-item .v42-task-img') : null;
+    if (!img) return;
+    var src = img.getAttribute('src');
+    if (src && typeof window.viewImage === 'function') {
+      e.stopPropagation();
+      window.viewImage(src);
+    }
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 150); });
+  else setTimeout(init, 150);
+  setTimeout(init, 900);
+  /* 极低开销的兜底：任何重绘时序下都保证 title 与单行省略配套 */
+  setInterval(stamp, 1500);
 })();
 
 </script></body>
