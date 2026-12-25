@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIuiupOecn+W3peS9nOWPsCIsCiAgInNob3J0X25hbWUiOiAi5bel5L2c5Y+wIiwKICAiZGVzY3JpcHRpb24iOiAi5Zub5bed5rS75Yqo5oOF5oql5pCc6ZuG5LiO5pS/5LyB5a6i5oi3566h55CGIiwKICAic3RhcnRfdXJsIjogIi4vIiwKICAic2NvcGUiOiAiLi8iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJvcmllbnRhdGlvbiI6ICJwb3J0cmFpdCIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiI2Y1ZjVmNyIsCiAgInRoZW1lX2NvbG9yIjogIiMwMDY2Y2MiLAogICJpY29ucyI6IFsKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tMTkyLnBuZyIsCiAgICAgICJzaXplcyI6ICIxOTJ4MTkyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tNTEyLnBuZyIsCiAgICAgICJzaXplcyI6ICI1MTJ4NTEyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24uc3ZnIiwKICAgICAgInNpemVzIjogImFueSIsCiAgICAgICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiLAogICAgICAicHVycG9zZSI6ICJhbnkiCiAgICB9CiAgXQp9Cg==" />
-  <script>window.APP_VERSION = "build@1798162998";</script>
+  <script>window.APP_VERSION = "build@1798170101";</script>
   <title>DSC销售 · 项目管理工作台（完整版）</title>
   <script src="./xlsx.full.min.js"></script>
   <script>
@@ -27155,12 +27155,19 @@ select to_regclass('public.wb_kv');</div>
   }
   function dueOf(t) { return t.due || ''; }
   function isOverdue(t) { return !!dueOf(t) && dueOf(t) < today() && !t.done; }
-  /* V54：七色（红橙黄绿青蓝紫）按显示顺序循环，无灰色，相邻项目颜色一定不同。
-   * 排序与 renderWork() 默认一致（cmpProj 按交付日期），因此从上到下依次是
-   * 红→橙→黄→绿→青→蓝→紫→红…；分配结果按项目 id 存 localStorage，
-   * 已有项目颜色保持稳定，新增/改顺序时只做局部相邻避让。
+  /* V55：七色（红橙黄绿青蓝紫）跳色轮转，无灰色，相邻色相差距最大化。
+   * 之前按色相顺序排会出现「橙(25°) 紧挨 黄(46°)」看起来接近的问题，
+   * 现在按 TONE_ORDER 跳着取色：红→绿→紫→黄→蓝→橙→青，
+   * 相邻两项色相至少相差 120°，橙与黄不再相邻。
+   * 排序与 renderWork() 默认一致（cmpProj 按交付日期）；分配结果按项目 id
+   * 存 localStorage，已有项目颜色稳定，新增/改顺序时只做局部相邻避让。
    */
-  var TONES = 7, TONE_KEY = 'wb_proj_tones_v54';
+  var TONES = 7, TONE_KEY = 'wb_proj_tones_v55';
+  var TONE_ORDER = [0, 3, 6, 2, 5, 1, 4]; // 红 / 绿 / 紫 / 黄 / 蓝 / 橙 / 青
+  function nextTone(prev) {
+    var k = TONE_ORDER.indexOf(prev);
+    return TONE_ORDER[(k < 0 ? 0 : k + 1) % TONES];
+  }
   function toneMap() {
     var arr = getProj().slice().sort(cmpProj);
     var saved = {};
@@ -27171,8 +27178,8 @@ select to_regclass('public.wb_kv');</div>
     var map = {}, prev = -1, dirty = false;
     arr.forEach(function (p, i) {
       var n = saved[p.id];
-      if (typeof n !== 'number' || n < 0 || n >= TONES) n = i % TONES;
-      if (n === prev) n = (prev + 1) % TONES;
+      if (typeof n !== 'number' || n < 0 || n >= TONES) n = TONE_ORDER[i % TONES];
+      if (n === prev) n = nextTone(prev);
       map[p.id] = n;
       if (saved[p.id] !== n) dirty = true;
       prev = n;
@@ -27182,7 +27189,7 @@ select to_regclass('public.wb_kv');</div>
       var uniq = {};
       Object.keys(map).forEach(function (k) { uniq[map[k]] = 1; });
       if (Object.keys(uniq).length < arr.length) {
-        arr.forEach(function (p, i) { map[p.id] = i % TONES; });
+        arr.forEach(function (p, i) { map[p.id] = TONE_ORDER[i % TONES]; });
         dirty = true;
       }
     }
