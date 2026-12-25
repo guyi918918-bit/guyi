@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIuiupOecn+W3peS9nOWPsCIsCiAgInNob3J0X25hbWUiOiAi5bel5L2c5Y+wIiwKICAiZGVzY3JpcHRpb24iOiAi5Zub5bed5rS75Yqo5oOF5oql5pCc6ZuG5LiO5pS/5LyB5a6i5oi3566h55CGIiwKICAic3RhcnRfdXJsIjogIi4vIiwKICAic2NvcGUiOiAiLi8iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJvcmllbnRhdGlvbiI6ICJwb3J0cmFpdCIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiI2Y1ZjVmNyIsCiAgInRoZW1lX2NvbG9yIjogIiMwMDY2Y2MiLAogICJpY29ucyI6IFsKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tMTkyLnBuZyIsCiAgICAgICJzaXplcyI6ICIxOTJ4MTkyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tNTEyLnBuZyIsCiAgICAgICJzaXplcyI6ICI1MTJ4NTEyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24uc3ZnIiwKICAgICAgInNpemVzIjogImFueSIsCiAgICAgICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiLAogICAgICAicHVycG9zZSI6ICJhbnkiCiAgICB9CiAgXQp9Cg==" />
-  <script>window.APP_VERSION = "build@1798161864";</script>
+  <script>window.APP_VERSION = "build@1798162998";</script>
   <title>DSC销售 · 项目管理工作台（完整版）</title>
   <script src="./xlsx.full.min.js"></script>
   <script>
@@ -4315,13 +4315,13 @@ body.dark-mode .project-card.dealed { border-top: 2px solid #0ca678 !important; 
     body.dark-mode #v39HeaderCal .v52-up-proj {
       color: #74c0fc; background: rgba(116, 192, 252, .10); border-color: rgba(116, 192, 252, .28);
     }
-    /* ===== V53：不同项目不同底纹颜色 =====
-     * 由 patch/v39todo.js 的 toneOf() 稳定分配 0-7 色号，写进 data-v53-tone；
-     * 同一项目在「工作待办项目行 / 今日待办时间同步分组 / 近期提醒简称」保持同色，
-     * 用色相变量统一派生浅底、深底、左侧色条、边框、文字与胶囊，兼容暗色。
+    /* ===== V53 / V54：不同项目不同底纹颜色 =====
+     * 由 patch/v39todo.js 的 toneOf() 按显示顺序分配 0-6（红橙黄绿青蓝紫），写进 data-v53-tone；
+     * 七色轮转、无灰色，相邻项目必然不同色；同一项目在「工作待办项目行 /
+     * 今日待办时间同步分组 / 近期提醒简称」保持同色，兼容暗色。
      */
     [data-v53-tone] {
-      --v53-h: 218; --v53-s: 70%;
+      --v53-h: 0; --v53-s: 68%;
       --v53-bg: hsl(var(--v53-h), var(--v53-s), 95%);
       --v53-body: hsl(var(--v53-h), var(--v53-s), 98%);
       --v53-bar: hsl(var(--v53-h), var(--v53-s), 58%);
@@ -4329,14 +4329,13 @@ body.dark-mode .project-card.dealed { border-top: 2px solid #0ca678 !important; 
       --v53-fg: hsl(var(--v53-h), var(--v53-s), 32%);
       --v53-chip: hsl(var(--v53-h), var(--v53-s), 91%);
     }
-    [data-v53-tone="0"] { --v53-h: 218; }  /* 蓝 */
-    [data-v53-tone="1"] { --v53-h: 186; }  /* 青 */
-    [data-v53-tone="2"] { --v53-h: 140; }  /* 绿 */
-    [data-v53-tone="3"] { --v53-h: 28;  }  /* 橙 */
-    [data-v53-tone="4"] { --v53-h: 262; }  /* 紫 */
-    [data-v53-tone="5"] { --v53-h: 338; }  /* 粉 */
-    [data-v53-tone="6"] { --v53-h: 46;  --v53-s: 62%; } /* 黄 */
-    [data-v53-tone="7"] { --v53-h: 205; --v53-s: 26%; } /* 灰蓝 */
+    [data-v53-tone="0"] { --v53-h: 0;   --v53-s: 68%; } /* 红 */
+    [data-v53-tone="1"] { --v53-h: 25;  --v53-s: 74%; } /* 橙 */
+    [data-v53-tone="2"] { --v53-h: 46;  --v53-s: 70%; } /* 黄 */
+    [data-v53-tone="3"] { --v53-h: 145; --v53-s: 52%; } /* 绿 */
+    [data-v53-tone="4"] { --v53-h: 183; --v53-s: 60%; } /* 青 */
+    [data-v53-tone="5"] { --v53-h: 215; --v53-s: 72%; } /* 蓝 */
+    [data-v53-tone="6"] { --v53-h: 272; --v53-s: 58%; } /* 紫 */
     @media (prefers-color-scheme: dark) {
       [data-v53-tone] {
         --v53-bg: hsl(var(--v53-h), 34%, 18%);
@@ -27156,24 +27155,38 @@ select to_regclass('public.wb_kv');</div>
   }
   function dueOf(t) { return t.due || ''; }
   function isOverdue(t) { return !!dueOf(t) && dueOf(t) < today() && !t.done; }
-  /* V53：给不同项目分配稳定的底纹色号（0-7）。
-   * 由项目 id 哈希决定，保证同一项目在「工作待办 / 今日待办同步区 / 近期提醒」同色；
-   * 再按交付日期顺序做一次相邻避让，避免紧挨着的两个项目撞色。
+  /* V54：七色（红橙黄绿青蓝紫）按显示顺序循环，无灰色，相邻项目颜色一定不同。
+   * 排序与 renderWork() 默认一致（cmpProj 按交付日期），因此从上到下依次是
+   * 红→橙→黄→绿→青→蓝→紫→红…；分配结果按项目 id 存 localStorage，
+   * 已有项目颜色保持稳定，新增/改顺序时只做局部相邻避让。
    */
+  var TONES = 7, TONE_KEY = 'wb_proj_tones_v54';
   function toneMap() {
-    var arr = getProj().slice().sort(function (a, b) {
-      return String(a.deliveryDate || '9999-12-31').localeCompare(String(b.deliveryDate || '9999-12-31')) ||
-             String(a.id || '').localeCompare(String(b.id || ''));
-    });
-    var map = {}, prev = -1;
-    arr.forEach(function (p) {
-      var s = String(p.id || p.name || ''), h = 0;
-      for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-      var n = h % 8;
-      if (n === prev) n = (n + 1) % 8;
+    var arr = getProj().slice().sort(cmpProj);
+    var saved = {};
+    try {
+      var v = JSON.parse(localStorage.getItem(TONE_KEY) || '{}');
+      if (v && typeof v === 'object') saved = v;
+    } catch (e) {}
+    var map = {}, prev = -1, dirty = false;
+    arr.forEach(function (p, i) {
+      var n = saved[p.id];
+      if (typeof n !== 'number' || n < 0 || n >= TONES) n = i % TONES;
+      if (n === prev) n = (prev + 1) % TONES;
       map[p.id] = n;
+      if (saved[p.id] !== n) dirty = true;
       prev = n;
     });
+    /* 项目数不超过 7 时铺满不同颜色（历史撞色偏好会被整体重排） */
+    if (arr.length <= TONES) {
+      var uniq = {};
+      Object.keys(map).forEach(function (k) { uniq[map[k]] = 1; });
+      if (Object.keys(uniq).length < arr.length) {
+        arr.forEach(function (p, i) { map[p.id] = i % TONES; });
+        dirty = true;
+      }
+    }
+    if (dirty) { try { localStorage.setItem(TONE_KEY, JSON.stringify(map)); } catch (e) {} }
     return map;
   }
   function toneOf(id) {
