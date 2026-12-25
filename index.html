@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIuiupOecn+W3peS9nOWPsCIsCiAgInNob3J0X25hbWUiOiAi5bel5L2c5Y+wIiwKICAiZGVzY3JpcHRpb24iOiAi5Zub5bed5rS75Yqo5oOF5oql5pCc6ZuG5LiO5pS/5LyB5a6i5oi3566h55CGIiwKICAic3RhcnRfdXJsIjogIi4vIiwKICAic2NvcGUiOiAiLi8iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJvcmllbnRhdGlvbiI6ICJwb3J0cmFpdCIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiI2Y1ZjVmNyIsCiAgInRoZW1lX2NvbG9yIjogIiMwMDY2Y2MiLAogICJpY29ucyI6IFsKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tMTkyLnBuZyIsCiAgICAgICJzaXplcyI6ICIxOTJ4MTkyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tNTEyLnBuZyIsCiAgICAgICJzaXplcyI6ICI1MTJ4NTEyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24uc3ZnIiwKICAgICAgInNpemVzIjogImFueSIsCiAgICAgICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiLAogICAgICAicHVycG9zZSI6ICJhbnkiCiAgICB9CiAgXQp9Cg==" />
-  <script>window.APP_VERSION = "build@1798113582";</script>
+  <script>window.APP_VERSION = "build@1798161864";</script>
   <title>DSC销售 · 项目管理工作台（完整版）</title>
   <script src="./xlsx.full.min.js"></script>
   <script>
@@ -4314,6 +4314,82 @@ body.dark-mode .project-card.dealed { border-top: 2px solid #0ca678 !important; 
     }
     body.dark-mode #v39HeaderCal .v52-up-proj {
       color: #74c0fc; background: rgba(116, 192, 252, .10); border-color: rgba(116, 192, 252, .28);
+    }
+    /* ===== V53：不同项目不同底纹颜色 =====
+     * 由 patch/v39todo.js 的 toneOf() 稳定分配 0-7 色号，写进 data-v53-tone；
+     * 同一项目在「工作待办项目行 / 今日待办时间同步分组 / 近期提醒简称」保持同色，
+     * 用色相变量统一派生浅底、深底、左侧色条、边框、文字与胶囊，兼容暗色。
+     */
+    [data-v53-tone] {
+      --v53-h: 218; --v53-s: 70%;
+      --v53-bg: hsl(var(--v53-h), var(--v53-s), 95%);
+      --v53-body: hsl(var(--v53-h), var(--v53-s), 98%);
+      --v53-bar: hsl(var(--v53-h), var(--v53-s), 58%);
+      --v53-line: hsl(var(--v53-h), var(--v53-s), 86%);
+      --v53-fg: hsl(var(--v53-h), var(--v53-s), 32%);
+      --v53-chip: hsl(var(--v53-h), var(--v53-s), 91%);
+    }
+    [data-v53-tone="0"] { --v53-h: 218; }  /* 蓝 */
+    [data-v53-tone="1"] { --v53-h: 186; }  /* 青 */
+    [data-v53-tone="2"] { --v53-h: 140; }  /* 绿 */
+    [data-v53-tone="3"] { --v53-h: 28;  }  /* 橙 */
+    [data-v53-tone="4"] { --v53-h: 262; }  /* 紫 */
+    [data-v53-tone="5"] { --v53-h: 338; }  /* 粉 */
+    [data-v53-tone="6"] { --v53-h: 46;  --v53-s: 62%; } /* 黄 */
+    [data-v53-tone="7"] { --v53-h: 205; --v53-s: 26%; } /* 灰蓝 */
+    @media (prefers-color-scheme: dark) {
+      [data-v53-tone] {
+        --v53-bg: hsl(var(--v53-h), 34%, 18%);
+        --v53-body: hsl(var(--v53-h), 28%, 14%);
+        --v53-bar: hsl(var(--v53-h), 62%, 58%);
+        --v53-line: hsl(var(--v53-h), 28%, 30%);
+        --v53-fg: hsl(var(--v53-h), 68%, 78%);
+        --v53-chip: hsl(var(--v53-h), 34%, 25%);
+      }
+    }
+    body.dark-mode [data-v53-tone] {
+      --v53-bg: hsl(var(--v53-h), 34%, 18%);
+      --v53-body: hsl(var(--v53-h), 28%, 14%);
+      --v53-bar: hsl(var(--v53-h), 62%, 58%);
+      --v53-line: hsl(var(--v53-h), 28%, 30%);
+      --v53-fg: hsl(var(--v53-h), 68%, 78%);
+      --v53-chip: hsl(var(--v53-h), 34%, 25%);
+    }
+
+    /* 1) 工作待办：项目行整块浅底 + 左侧色条 + 头部明显底纹 */
+    .v39-proj[data-v53-tone] {
+      border-color: var(--v53-line);
+      border-left: 3px solid var(--v53-bar);
+      background: var(--v53-body);
+    }
+    .v39-proj[data-v53-tone] > .v39-proj-head {
+      background: var(--v53-bg);
+    }
+    .v39-proj[data-v53-tone] > .v39-proj-head:hover {
+      background: var(--v53-bg);
+      box-shadow: inset 0 0 0 999px rgba(0, 102, 204, .045);
+    }
+    .v39-proj[data-v53-tone] > .v39-proj-body {
+      background: var(--v53-body);
+      border-top-color: var(--v53-line);
+    }
+    .v39-proj[data-v53-tone] > .v39-proj-head .v39-arrow { color: var(--v53-bar); }
+    .v39-proj[data-v53-tone] > .v39-proj-head .v39-proj-name { color: var(--v53-fg); }
+
+    /* 2) 今日待办时间同步：同一项目的折叠分组用同色底纹 */
+    .v42-sync-grp[data-v53-tone] {
+      border-color: var(--v53-line);
+      border-left: 3px solid var(--v53-bar);
+      background: var(--v53-body);
+    }
+    .v42-sync-grp[data-v53-tone] > .v42-sync-head {
+      background: var(--v53-bg); color: var(--v53-fg);
+    }
+    .v42-sync-grp[data-v53-tone] > .v42-sync-body { background: var(--v53-body); }
+
+    /* 3) 顶部近期待办提醒：项目简称胶囊跟随项目色 */
+    #v39HeaderCal .v45-up-item .v52-up-proj[data-v53-tone] {
+      background: var(--v53-chip); color: var(--v53-fg); border-color: var(--v53-line);
     }
   </style>
 </head>
@@ -27080,6 +27156,31 @@ select to_regclass('public.wb_kv');</div>
   }
   function dueOf(t) { return t.due || ''; }
   function isOverdue(t) { return !!dueOf(t) && dueOf(t) < today() && !t.done; }
+  /* V53：给不同项目分配稳定的底纹色号（0-7）。
+   * 由项目 id 哈希决定，保证同一项目在「工作待办 / 今日待办同步区 / 近期提醒」同色；
+   * 再按交付日期顺序做一次相邻避让，避免紧挨着的两个项目撞色。
+   */
+  function toneMap() {
+    var arr = getProj().slice().sort(function (a, b) {
+      return String(a.deliveryDate || '9999-12-31').localeCompare(String(b.deliveryDate || '9999-12-31')) ||
+             String(a.id || '').localeCompare(String(b.id || ''));
+    });
+    var map = {}, prev = -1;
+    arr.forEach(function (p) {
+      var s = String(p.id || p.name || ''), h = 0;
+      for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      var n = h % 8;
+      if (n === prev) n = (n + 1) % 8;
+      map[p.id] = n;
+      prev = n;
+    });
+    return map;
+  }
+  function toneOf(id) {
+    var m = toneMap();
+    return m[id] == null ? 0 : m[id];
+  }
+  try { window.v53Tone = toneOf; } catch (e) {}
   /* V52：提醒条目用项目简称（默认前四个字），悬停可看全名 */
   function shortProj(name) {
     var s = String(name || '').trim();
@@ -27373,7 +27474,7 @@ select to_regclass('public.wb_kv');</div>
         if (t.done) return;
         var ds = dueOf(t);
         if (!ds || ds > last || ds === t0) return; // V50：今天的待办不进提醒区
-        items.push({ name: t.name, due: ds, urg: urgOf(t), proj: p.name });
+        items.push({ name: t.name, due: ds, urg: urgOf(t), proj: p.name, pid: p.id, tone: toneOf(p.id) });
       });
     });
     var groups = [];
@@ -27401,7 +27502,7 @@ select to_regclass('public.wb_kv');</div>
         var md = x.due.substring(5).replace('-', '月') + '日';
         out += '<div class="v45-up-item" data-urg="' + esc(x.urg) + '" data-v45-goto="1" title="点击查看待办">' +
           '<span class="v45-up-name">' + esc(x.name) + '</span>' +
-          (x.proj ? '<span class="v52-up-proj" title="' + esc(x.proj) + '">' + esc(shortProj(x.proj)) + '</span>' : '') +
+          (x.proj ? '<span class="v52-up-proj" data-v53-tone="' + (x.tone == null ? 0 : x.tone) + '" title="' + esc(x.proj) + '">' + esc(shortProj(x.proj)) + '</span>' : '') +
           '<span class="v45-up-time">' + md + '</span></div>';
       });
       out += '</div>';
@@ -27475,7 +27576,7 @@ select to_regclass('public.wb_kv');</div>
       var open = state.filterDate ? true : !!state.openProj[p.id];
       /* V49：项目名后直接显示子任务条数、交付日期与倒计时/已交付天数 */
       var di = deliveryInfo(p.deliveryDate), cnt = (p.tasks || []).length;
-      html += '<div class="v39-proj' + (open ? ' open' : '') + '" data-v39-proj="' + esc(p.id) + '">' +
+      html += '<div class="v39-proj' + (open ? ' open' : '') + '" data-v39-proj="' + esc(p.id) + '" data-v53-tone="' + toneOf(p.id) + '">' +
         '  <div class="v39-proj-head" data-v39-act="toggle-proj" data-id="' + esc(p.id) + '">' +
         '    <span class="v39-arrow">▶</span>' +
         '    <span class="v39-proj-name" title="' + esc(p.name) + '">' + esc(p.name) + '</span>' +
@@ -27961,7 +28062,9 @@ select to_regclass('public.wb_kv');</div>
     var html = '<div class="v42-sync-tip">🗂️ 工作待办时间同步（截止日期 ≤ 今天 · 共 ' + total + ' 项）</div>';
     groups.forEach(function (g) {
       var folded = !!collapsed[g.proj.id];
-      html += '<div class="v42-sync-grp' + (folded ? ' collapsed' : '') + '" data-v42-proj="' + esc(g.proj.id) + '">' +
+      /* V53：与工作待办同项目同底纹色，便于跨栏对应 */
+      var tone = window.v53Tone ? window.v53Tone(g.proj.id) : 0;
+      html += '<div class="v42-sync-grp' + (folded ? ' collapsed' : '') + '" data-v42-proj="' + esc(g.proj.id) + '" data-v53-tone="' + tone + '">' +
         '<div class="v42-sync-head" data-v42-toggle="' + esc(g.proj.id) + '">' +
         '  <span class="v42-arrow">▶</span><span>' + esc(g.proj.name) + ' · ' + g.items.length + '</span></div>' +
         '<div class="v42-sync-body">' + g.items.map(function (x) {
