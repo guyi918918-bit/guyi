@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIuiupOecn+W3peS9nOWPsCIsCiAgInNob3J0X25hbWUiOiAi5bel5L2c5Y+wIiwKICAiZGVzY3JpcHRpb24iOiAi5Zub5bed5rS75Yqo5oOF5oql5pCc6ZuG5LiO5pS/5LyB5a6i5oi3566h55CGIiwKICAic3RhcnRfdXJsIjogIi4vIiwKICAic2NvcGUiOiAiLi8iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJvcmllbnRhdGlvbiI6ICJwb3J0cmFpdCIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiI2Y1ZjVmNyIsCiAgInRoZW1lX2NvbG9yIjogIiMwMDY2Y2MiLAogICJpY29ucyI6IFsKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tMTkyLnBuZyIsCiAgICAgICJzaXplcyI6ICIxOTJ4MTkyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24tNTEyLnBuZyIsCiAgICAgICJzaXplcyI6ICI1MTJ4NTEyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICIuL2ljb24uc3ZnIiwKICAgICAgInNpemVzIjogImFueSIsCiAgICAgICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiLAogICAgICAicHVycG9zZSI6ICJhbnkiCiAgICB9CiAgXQp9Cg==" />
-  <script>window.APP_VERSION = "build@1798170101";</script>
+  <script>window.APP_VERSION = "build@1798171159";</script>
   <title>DSC销售 · 项目管理工作台（完整版）</title>
   <script src="./xlsx.full.min.js"></script>
   <script>
@@ -4389,6 +4389,51 @@ body.dark-mode .project-card.dealed { border-top: 2px solid #0ca678 !important; 
     /* 3) 顶部近期待办提醒：项目简称胶囊跟随项目色 */
     #v39HeaderCal .v45-up-item .v52-up-proj[data-v53-tone] {
       background: var(--v53-chip); color: var(--v53-fg); border-color: var(--v53-line);
+    }
+    /* ===== V56：顶部「日历 + 近 5 个工作日待办」面板不再出界 =====
+     * 原实现是绝对定位 + header 预留 430px 空白：面板高度与 header 高度不匹配，
+     * 放大时面板底边溢出到导航区，缩小时 header 右侧露出一块空白框。
+     * 现改为 grid 固定右列：左上标题、左下工具按钮、右侧面板跨两行且上下齐平，
+     * header 高度由内容自然决定，面板始终在卡片内部、不会出界也不会留空白块。
+     */
+    .header.v39-has-cal {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 410px;
+      grid-template-rows: auto auto;
+      align-items: start;
+      gap: 8px 12px;
+      padding-right: 24px;              /* 取消 430px 空白预留 */
+    }
+    .header.v39-has-cal > div:first-child { grid-column: 1; grid-row: 1; min-width: 0; }
+    .header.v39-has-cal > .header-actions { grid-column: 1; grid-row: 2; min-width: 0; }
+    .header.v39-has-cal > #v39HeaderCal {
+      position: static;                 /* 不再绝对定位，参与 header 高度计算 */
+      grid-column: 2; grid-row: 1 / span 2;
+      width: 100%; flex: none; margin: 0;
+      align-self: stretch;              /* 与左侧两行等高，上下齐平 */
+      box-sizing: border-box;
+    }
+    .header.v39-has-cal > #v39HeaderCal .v45-cal-pane { flex: 0 0 202px; width: 202px; }
+    .header.v39-has-cal > #v39HeaderCal .v45-upcoming-pane {
+      flex: 1 1 170px; min-width: 150px; max-height: 168px; overflow-y: auto;
+    }
+    #v39HeaderCal .v39-cal-cell { min-height: 18px; }
+    #v39HeaderCal .v39-cal-head { margin-bottom: 4px; }
+
+    @media (max-width: 1200px) {
+      .header.v39-has-cal { grid-template-columns: minmax(0, 1fr) 340px; padding-right: 24px; }
+      #v39HeaderCal .v45-cal-pane { flex: 0 0 186px; width: 186px; }
+    }
+    @media (max-width: 960px) {
+      .header.v39-has-cal {
+        display: flex; flex-direction: column; align-items: stretch; gap: 10px;
+        padding-right: 24px;
+      }
+      .header.v39-has-cal > #v39HeaderCal {
+        flex: 0 0 100%; width: 100%; margin-top: 6px; align-self: stretch;
+      }
+      #v39HeaderCal .v45-upcoming-pane { max-height: none; }
+      #v39HeaderCal .v39-cal-cell { min-height: 30px; font-size: 11px; }
     }
   </style>
 </head>
